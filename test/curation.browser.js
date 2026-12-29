@@ -1,0 +1,65 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { preview } from '../scripts/curation/serve.js'
+import { chromium } from 'playwright'
+import { sample } from './curation-sample.js'
+
+test('loopback only, exact routes, no cross-site reading or caching',async t=>{
+  const server=await preview(...sample(t).lock())
+  t.after(()=>server.close())
+  assert.equal(server.address().address,'127.0.0.1')
+  const base='http://127.0.0.1:'+server.address().port
+  const headers={'X-Local-Reader':'1'}
+  const response=await fetch(base+'/catalog.json',{headers})
+  assert.equal(response.status,200)
+  assert.equal(response.headers.get('Cache-Control'),'no-store')
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'),null)
+  assert.equal((await response.json()).units.length,3)
+  assert.equal((await fetch(base+'/catalog.json')).status,403)
+  assert.equal((await fetch(base+'/catalog.json',{headers:{...headers,Origin:'https://other.example'}})).status,403)
+  for(const path of ['/demo','/manifest','/.local/config.json','/atlas.json','/catalog.json?raw']) {
+    assert.equal((await fetch(base+path,{headers})).status,404)
+  }
+})
+
+test('local reader keeps complete bilingual context across filters and exact links',async t=>{
+  const server=await preview(...sample(t).lock())
+  t.after(()=>server.close())
+  const url='http://127.0.0.1:'+server.address().port+'/'
+  const browser=await chromium.launch()
+  t.after(()=>browser.close())
+  for(const width of [320,390,1440]) {
+    const errors=[]
+    const page=await browser.newPage({viewport:{width,height:850},isMobile:width<768})
+    page.setDefaultTimeout(5000)
+    page.on('pageerror',error=>errors.push(error.message))
+    page.on('console',msg=>{if(msg.type()==='error') errors.push(msg.text())})
+    page.on('request',req=>{if(!req.url().startsWith(url)) errors.push(req.url())})
+    await page.goto(url)
+    await page.waitForSelector('.usages .claim:nth-child(2)')
+    assert.equal(await page.locator('.citation:visible').count(),3)
+    assert.equal(await page.locator('#kind option[value=usage]').isDisabled(),true)
+    await page.selectOption('#scope','all')
+    await page.selectOption('#kind','pair')
+    await page.click('#locale')
+    const link=page.url()
+    await page.reload()
+    await page.waitForSelector('.usages .claim:nth-child(2)')
+    assert.equal(await page.getAttribute('html','lang'),'en')
+    assert.equal(await page.inputValue('#kind'),'pair')
+    assert.match(await page.innerText('article'),/Place not listed/)
+    assert.match(await page.innerText('article'),/undated/)
+    assert.doesNotMatch(await page.innerText('article'),/Latn/)
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+    await page.selectOption('#kind','usage')
+    assert.equal(await page.locator('.usages .claim:visible').count(),1)
+    await page.goto(link.replace('rev=1','rev=2'))
+    await page.waitForSelector('#error:visible')
+    assert.equal(await page.locator('article>*').count(),0)
+    await page.goto(link)
+    await page.waitForSelector('.usages .claim:nth-child(2)')
+    assert.equal(await page.locator('.citation:visible').count(),3)
+    await page.close()
+    assert.deepEqual(errors,[])
+  }
+})

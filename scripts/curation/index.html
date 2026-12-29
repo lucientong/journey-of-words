@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Journey of Words · 本机策展核读</title>
+  <link rel="stylesheet" href="/reader.css">
+  <script type="module" src="/reader.js"></script>
+</head>
+<body>
+  <header><strong id="local">仅本机策展核读 · 未获公开许可</strong><button id="locale" type="button">English</button></header>
+  <main>
+    <section id="intro">
+      <h1>The Journey of Words</h1>
+      <p id="caution">本地草稿，未获公开许可。Local drafts for private review only.</p>
+      <nav id="topics"></nav>
+    </section>
+    <div id="workspace">
+      <aside>
+        <div class="filters"><select id="scope"></select><select id="kind"></select></div>
+        <p id="count" role="status"></p>
+        <select id="select"></select>
+        <nav id="items"></nav>
+      </aside>
+      <article tabindex="-1"></article>
+    </div>
+    <p id="error" hidden>无法核对本地记录。Local record unavailable. <a href="/">重新打开 · Reset</a></p>
+  </main>
+</body>
+</html>
