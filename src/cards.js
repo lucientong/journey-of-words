@@ -1,3 +1,5 @@
+import { timeState } from './model.js'
+
 export function el(tag,text,cls) {
   const element=document.createElement(tag)
   if (text) element.textContent=text
@@ -5,7 +7,7 @@ export function el(tag,text,cls) {
   return element
 }
 
-export function card(root,item,{by,data,t,label,choose,color,end,visible},compact=false) {
+export function card(root,item,{by,data,t,label,choose,color,start,end,visible,filter},compact=false) {
   root.replaceChildren()
   if (!item) return
   const status={
@@ -38,8 +40,13 @@ export function card(root,item,{by,data,t,label,choose,color,end,visible},compac
   }
   if (!compact && item.date) {
     add('p',[item.date.basis,item.date.note,place && t({use:'使用地',archive:'馆藏地',publication:'出版地'}[place.role],place.role)].filter(Boolean).join(' · '),'meta')
-    if (item.date.hi===null || item.date.lo===null || item.date.hi>end)
-      add('p',t('时间未定或仅部分落入当前范围','Date uncertain or only partly in range'),'stamp')
+  }
+  if (item.date) {
+    const state=timeState(item.date,start,end)
+    if (compact && (state==='outside' || !filter(item))) add('p',t('筛选外','Outside filters'),'stamp')
+    if (state==='unknown') add('p',t('年代未定','Date unknown'),'stamp')
+    else if (item.date.lo===null || item.date.hi===null) add('p',t('开放区间','Open date interval'),'stamp')
+    else if (state==='possible') add('p',t('仅部分落入当前范围','Only partly in range'),'stamp')
   }
   if (item.id==='a.6') add('p',t('再次见到，期间未明。','Observed again. The intervening period is uncertain.'))
   if (item.from) {
@@ -101,6 +108,5 @@ export function card(root,item,{by,data,t,label,choose,color,end,visible},compac
         el('p',ev.note),el('p',by.get(ev.sourceId).title+' · '+ev.locator,'meta'))
     }
   }
-  if (!visible.has(item.id) && !item.kind) add('p',t('筛选外','Outside filters'))
   add('p',data.datasetVersion+' · '+item.id+' · rev '+item.rev,'meta')
 }

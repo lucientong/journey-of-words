@@ -1,13 +1,14 @@
 import { bounded, edgeStyle, yearIndex } from './model.js'
 
-export function graph(root, {data,by,visible,active,start,end,hyp,color,choose,t,label}) {
+export function graph(root, {data,by,visible,active,start,end,hyp,color,choose,t,label,follow}) {
   const view = document.createElement('div')
   view.className = 'plot'
   const nodes = [...visible.values()].filter(a => bounded(a.date))
   const lanes = [...new Set(data.attestations.map(a => a.senseId))]
     .filter(id => nodes.some(a => a.senseId === id))
-  const offset = 154, rowHeight = 52
-  const width = Math.max(620,root.clientWidth)
+  const narrow=root.clientWidth<650
+  const offset=narrow?110:154, rowHeight=52
+  const width=Math.max(narrow?600:650,root.clientWidth)
   const height = lanes.length*rowHeight + 38
   view.style.width=width+'px'
   view.style.height=height+'px'
@@ -31,11 +32,11 @@ export function graph(root, {data,by,visible,active,start,end,hyp,color,choose,t
     return put(el,left,top)
   }
   let prev = -Infinity
-  for (const year of data.years) {
+  for (const year of [...new Set([...data.years,end])].sort((a,b)=>a-b)) {
     const left=x(year)
-    if (left-prev<48 && year!==data.last || x(data.last)-left<48 && year!==data.last) continue
+    if (year!==end && (left-prev<48 || Math.abs(x(end)-left)<48)) continue
     const tick=put(document.createElement('span'),left,0)
-    tick.className='tick'
+    tick.className=year===end?'tick now':'tick'
     tick.textContent=year
     prev=left
   }
@@ -46,13 +47,16 @@ export function graph(root, {data,by,visible,active,start,end,hyp,color,choose,t
     const el=put(document.createElement('div'),0,y(id))
     el.className='lane'
     el.style.color=color(a)
-    el.textContent = by.get(a.formId).language+'  ·  '+label(by.get(id).definition)
+    el.textContent = by.get(a.formId).language+(narrow?'\n':'  ·  ')+label(by.get(id).definition)
+    if (narrow) el.classList.add('compact')
   }
   for (const c of data.continuities) {
     if (!bounded(c.date) || c.date.hi>end || c.date.lo<start || !c.anchors.every(id=>visible.has(id))) continue
     if (c.kind==='continued_use' && c.status==='documented') {
-      const band=control(c,c.rationale,x(c.date.lo),y(c.senseId),'band')
-      band.style.width=x(c.date.hi)-x(c.date.lo)+'px'
+      // The endpoint buttons own the first and last 22px of the span.
+      const left=x(c.date.lo), right=x(c.date.hi)
+      const band=control(c,c.rationale,(left+right)/2,y(c.senseId),'band')
+      band.style.width=right-left-44+'px'
       band.style.setProperty('--tone',color(c))
     } else if (c.kind==='evidence_gap') {
       const gap=control(c,c.rationale,(x(c.date.lo)+x(c.date.hi))/2,y(c.senseId),'gap')
@@ -72,13 +76,17 @@ export function graph(root, {data,by,visible,active,start,end,hyp,color,choose,t
     const near = Math.abs(y1-y2)<rowHeight*1.5
     const mid = near ? (x1+x2)/2 : x1+(x2-x1)*.74
     const path=document.createElementNS(ns,'path')
-    path.setAttribute('d', 'M'+x1+' '+y1+' C'+mid+' '+y1+' '+mid+' '+(y1+(y2-y1)*.25)+' '+mid+' '+(y1+y2)/2+' S'+mid+' '+y2+' '+x2+' '+y2)
+    // Attach the relation control to its source lane. Crossings are never targets.
+    const handle=near ? Math.max(x1,x2)+48 : x1+(mid-x1)*.55
+    const d=near
+      ? `M${x1} ${y1} C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`
+      : `M${x1} ${y1} H${handle} Q${mid} ${y1} ${mid} ${(y1+y2)/2} T${x2} ${y2}`
+    path.setAttribute('d',d)
     path.setAttribute('class',style)
     svg.append(path)
-    const button=control(e,e.rationale,mid,(y1+y2)/2,'edge '+style)
+    const button=control(e,e.rationale,handle,y1,'edge '+style)
     button.textContent=style==='solid'?'→':'?'
-    if (near) button.style.left=Math.max(x1,x2)+48+'px'
-    if (style==='solid') button.style.rotate=Math.sign(y2-y1)*90+'deg'
+    if (style==='solid' && x2<x1) button.textContent='←'
   }
   for (const a of nodes) {
     const form=by.get(a.formId)
@@ -90,16 +98,25 @@ export function graph(root, {data,by,visible,active,start,end,hyp,color,choose,t
     if (a.date.hi>end) el.textContent='?'
   }
   root.replaceChildren(view)
-  // Keep an explicitly selected node in view without scrolling the whole page.
+  // Follow time only for an explicit time command. Other renders preserve manual scrolling.
   const current=view.querySelector('[aria-pressed=true]')
-  if (current && root.clientWidth && (root.dataset.last!==active.id || !root.dataset.shown)) {
-    const pad=18
-    const left=current.offsetLeft-current.offsetWidth/2
-    const right=left+current.offsetWidth
-    if (left-pad<root.scrollLeft || right+pad>root.scrollLeft+root.clientWidth)
-      root.scrollLeft=Math.max(0,current.offsetLeft-root.clientWidth/2)
-    root.dataset.last=active.id
-    root.dataset.shown='yes'
+  const span=root.clientWidth
+  const changed=root.dataset.last!==active?.id || !root.dataset.shown
+  root.dataset.last=active?.id || ''
+  if (!span) { delete root.dataset.shown; return }
+  root.dataset.shown='yes'
+  const clock=follow==='time' || follow==='tour'
+  const target=current && (follow==='tour' || (!clock && changed))
+  if (!target && !clock) return
+  let left=x(end)-28, right=x(end)+28
+  if (target) {
+    const half=current.offsetWidth/2+6
+    const a=current.offsetLeft-half, b=current.offsetLeft+half
+    if (clock && Math.max(right,b)-Math.min(left,a)<=span) {
+      left=Math.min(left,a)
+      right=Math.max(right,b)
+    } else { left=a; right=b }
   }
-  if (!root.clientWidth || !current) delete root.dataset.shown
+  if (left<root.scrollLeft) root.scrollLeft=left
+  else if (right>root.scrollLeft+span) root.scrollLeft=right-span
 }

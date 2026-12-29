@@ -37,7 +37,7 @@ async function init() {
   if (!data.attestations.includes(pinned)) pinned=null
   let invalid=!valid || !Number.isInteger(end) || end<start || end>last
   if (invalid) { end=last; selected='' }
-  let historyStack=[], timer, step=-1
+  let historyStack=[], timer, step=-1, shareURL
   const t=(zh,eng)=>en?eng:zh
   const label=obj=>obj[en?'en':'zh'] ?? Object.values(obj)[0]
   const earth=globe($('#earth'),choose)
@@ -86,7 +86,7 @@ async function init() {
       ['[data-action=reset]','复位','Reset globe']
     ]) $(selector).setAttribute('aria-label',t(zh,eng))
   }
-  function render() {
+  function render(follow='selection') {
     const q=$('#search').value.trim().normalize().toLowerCase()
     const hyp=$('#hyp').checked
     const filter=a=>{
@@ -103,7 +103,7 @@ async function init() {
       timeState(x.date,start,end)==='inside' && (x.anchors || [x.from,x.to]).every(id=>visible.has(id))
     if (selected && (!active || !included(active))) { selected=''; invalid=true }
     const record=selected ? active : null
-    const ctx={by,data,t,label,color,choose,visible,active:record,start,end,hyp}
+    const ctx={by,data,t,label,color,choose,visible,active:record,start,end,hyp,follow,filter}
     $('#notice').textContent=!matches.length && !uncertain.length ? t('无匹配用例，请重置。','No matches. Reset filters.') :
       invalid ? t('版本或选择不在当前范围。','Version or selection outside this view.') :
       !record ? t('请选择一条记录。','Select a record.') : ''
@@ -160,25 +160,26 @@ async function init() {
     if (hyp) state.set('hyp','1')
     if (pinned) state.set('pin',pinned.id)
     if (q) state.set('q',q)
-    history.replaceState(null,'','#'+state)
+    shareURL=new URL('#'+state,location.href).href
+    history.replaceState(null,'',shareURL)
   }
   function manual() { stop(); step=-1; render() }
   function advance(dir) {
     const values=dir>0 ? data.years : [...data.years].reverse()
     end=values.find(y=>(y-end)*dir>0) ?? end
     if (timer && end===last) stop()
-    render()
+    render('time')
   }
   $('#prev').onclick=()=>{stop();step=-1;advance(-1)}
   $('#next').onclick=()=>{stop();step=-1;advance(1)}
   year.oninput=()=>{stop();$('#year').value=year.value}
-  year.onchange=()=>{end=Number(year.value);manual()}
+  year.onchange=()=>{stop();step=-1;end=Number(year.value);render('time')}
   $('#play').onclick=()=>{
     if (timer) return stop()
     step=-1
     if (end===last) end=start
     timer=setInterval(()=>advance(1),2400)
-    render()
+    render('time')
   }
   $('#tour').onclick=()=>{
     stop()
@@ -188,7 +189,7 @@ async function init() {
     $('#search').value=''
     $('#hyp').checked=false
     view='branch'
-    render()
+    render('tour')
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden) stop()})
   $('#lang').onclick=()=>{stop(); en=!en; localize(); render()}
@@ -204,10 +205,17 @@ async function init() {
   $('#close').onclick=()=>dialog.close()
   $('#back').onclick=()=>{selected=historyStack.pop();manual()}
   $('#pin').onclick=()=>{pinned=pinned?null:by.get(selected);manual()}
+  for (const link of all('.jump,.skip')) link.onclick=event=>{
+    event.preventDefault()
+    stop()
+    const target=$(link.hash)
+    target.focus({preventScroll:true})
+    target.scrollIntoView({block:'start',behavior:'instant'})
+  }
   $('#copy').onclick=async()=>{
     stop()
     try {
-      await navigator.clipboard.writeText(location.href)
+      await navigator.clipboard.writeText(shareURL)
       $('#notice').textContent=t('链接已复制','Link copied')
     } catch { $('#notice').textContent=t('请复制地址栏链接','Copy the URL from the address bar') }
   }

@@ -168,3 +168,141 @@ test('No JS text catalog and static file isolation',async t=>{
   for (const path of ['.git/config','prototype/01/index.html','docs/research/README.md','package.json'])
     assert.equal((await page.request.get(url+path)).status(),404)
 })
+
+for (const [width,height] of [[320,640],[390,844],[1024,768],[1440,900]]) {
+  test('F1 distinct continuation, relation and endpoint hit targets '+width,async t=>{
+    const page=await open(t,width,height)
+    await page.goto(url)
+    for(const id of ['k.1','r.1','a.2','a.4']) {
+      const target=page.locator('#graph [data-id="'+id+'"]')
+      await target.scrollIntoViewIfNeeded()
+      const box=await target.boundingBox()
+      assert.ok(box.width>=44 && box.height>=44)
+      const cx=box.x+box.width/2, cy=box.y+box.height/2
+      const hits=await page.evaluate(([cx,cy])=>{
+        const ids=new Set()
+        for(let y=-21;y<=21;y++) for(let x=-21;x<=21;x++)
+          ids.add(document.elementFromPoint(cx+x,cy+y)?.closest('button')?.dataset.id)
+        return [...ids]
+      },[cx,cy])
+      assert.deepEqual(hits,[id])
+      if(width<768) await page.touchscreen.tap(cx,cy)
+      else await page.mouse.click(cx,cy)
+      assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('sel'),id)
+      assert.ok((await page.innerText('#card')).includes(' · '+id+' · '))
+    }
+  })
+}
+
+for (const width of [320,360,390,430,1440]) {
+  test('F2 skip and copy preserve the canonical evidence URL '+width,async t=>{
+    const page=await open(t,width,844)
+    await page.addInitScript(()=>{
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.copied=value}}})
+    })
+    await page.goto(url)
+    await page.waitForSelector('#card h3')
+    const initial=page.url()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Enter')
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'time')
+    assert.equal(page.url(),initial)
+    await page.click('#lang')
+    await page.click('#pin')
+    for(let i=0;i<5;i++) await page.click('#tour')
+    await page.fill('#search','x-c')
+    await page.check('#hyp')
+    const expected=page.url()
+    assert.match(expected,/sel=a.7/)
+    if(width<768) await page.tap('.jump')
+    else await page.locator('.skip').nth(1).press('Enter')
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'card')
+    assert.equal(page.url(),expected)
+    await page.click('#copy')
+    const copied=await page.evaluate(()=>window.copied)
+    assert.equal(copied,expected)
+    const second=await open(t,width,844)
+    await second.goto(copied)
+    await page.reload()
+    for(const p of [page,second]){
+      await p.waitForSelector('#card h3')
+      assert.equal(p.url(),expected)
+      assert.match(await p.innerText('#card'),/Waymark/)
+      assert.match(await p.innerText('#compare'),/Pass/)
+      assert.equal(await p.inputValue('#search'),'x-c')
+      assert.ok(await p.isChecked('#hyp'))
+    }
+  })
+}
+
+for(const width of [320,390]) test('F3 date commands follow the cursor '+width,async t=>{
+  const page=await open(t,width,844)
+  await page.goto(url)
+  await page.waitForSelector('.node')
+  async function check(year) {
+    assert.equal(await page.innerText('.tick.now'),String(year))
+    const box=await page.locator('#graph').boundingBox()
+    for(const selector of ['.cursor','.tick.now',...({240:['[data-id="a.6"].node'],250:['[data-id="a.7"].node']}[year] || [])]) {
+      const item=await page.locator(selector).boundingBox()
+      assert.ok(item.x>=box.x && item.x+item.width<=box.x+box.width,year+' '+selector)
+    }
+  }
+  await page.locator('#time').press('Home')
+  await check(100)
+  for(const y of [120,150,160,175,240,250]) {
+    await page.tap('#next')
+    await check(y)
+  }
+  for(const y of [240,175,160,150,120,100]) {
+    await page.tap('#prev')
+    await check(y)
+  }
+  await page.locator('#time').press('End')
+  await check(250)
+  await through(page,240)
+  await check(240)
+  await page.tap('#play')
+  await page.waitForFunction(()=>document.querySelector('#year').value==='250')
+  await check(250)
+  assert.equal(await page.innerText('#play'),'播放')
+  await page.locator('#graph').evaluate(e=>e.scrollLeft=65)
+  await page.tap('#lang')
+  assert.equal(await page.locator('#graph').evaluate(e=>e.scrollLeft),65)
+  for(const y of [120,150,175,240,250]) {
+    await page.tap('#tour')
+    await check(y)
+  }
+})
+
+test('F4 pinned evidence states across filtering, dates, reload and language',async t=>{
+  const page=await open(t,1440,900)
+  await page.goto(url)
+  await page.click('.node[data-id="a.5"]')
+  await page.click('#pin')
+  await through(page,100)
+  assert.match(await page.innerText('#compare'),/筛选外/)
+  await through(page,170)
+  assert.match(await page.innerText('#compare'),/仅部分落入/)
+  await through(page,175)
+  assert.doesNotMatch(await page.innerText('#compare'),/筛选外|仅部分落入/)
+  await page.click('#clear')
+  await page.click('.node[data-id="a.7"]')
+  await page.click('#pin')
+  await page.fill('#search','x-b')
+  assert.match(await page.innerText('#compare'),/筛选外/)
+  await page.click('#lang')
+  await page.reload()
+  await page.waitForSelector('#compare h3')
+  assert.match(await page.innerText('#compare'),/Outside filters/)
+  assert.equal(await page.locator('.node[data-id="a.7"]').count(),0)
+  await page.fill('#search','')
+  assert.doesNotMatch(await page.innerText('#compare'),/Outside filters/)
+  for(const [id,expected] of [['a.8',/Date unknown/],['a.9',/Open date interval/]]){
+    await page.click('#pin')
+    await page.click('#list')
+    await page.click('#records [data-id="'+id+'"]')
+    await page.click('#pin')
+    assert.match(await page.innerText('#compare'),expected)
+    await page.click('#list')
+  }
+})
