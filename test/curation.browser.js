@@ -73,3 +73,37 @@ test('local reader keeps complete bilingual context across filters and exact lin
     assert.deepEqual(errors,[])
   }
 })
+
+test('static exhibit binds document dates to evidence without inferred routes',async t=>{
+  const {buildPreview}=await import('../scripts/exhibit/build.js')
+  const {listen}=await import('../scripts/curation/serve.js')
+  const {exhibitSample}=await import('./exhibit-sample.js')
+  const server=await listen(buildPreview(...exhibitSample(t).lock()),0)
+  t.after(()=>server.close())
+  const base='http://127.0.0.1:'+server.address().port+'/'
+  const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+  t.after(()=>browser.close())
+  for(const width of [320,390,1440]){
+    const errors=[]
+    const page=await browser.newPage({viewport:{width,height:800},isMobile:width<500,reducedMotion:'reduce'})
+    page.setDefaultTimeout(5000)
+    page.on('pageerror',e=>errors.push(e.message))
+    page.on('request',req=>{if(!req.url().startsWith(base))errors.push('external request')})
+    if(width===320)await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null})
+    await page.goto(base)
+    await page.waitForSelector(width===320?'#earth[data-mode=flat]':'#earth[data-mode=globe]')
+    assert.equal(await page.locator('#periods a').count(),3)
+    await page.click('#locale')
+    assert.match(await page.innerText('#periods'),/Undated/)
+    await page.locator('#periods a').last().press('Enter')
+    await page.waitForFunction(()=>location.hash.includes('at=1')&&document.activeElement.tagName==='ARTICLE')
+    assert.match(await page.innerText('article'),/undated/)
+    assert.equal(await page.locator('.pin,.arcs path,blockquote,iframe,.translation').count(),0)
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await page.goto(page.url().replace('rev=1','rev=2'))
+    await page.waitForSelector('#error:visible')
+    assert.equal(await page.locator('#exhibit:visible,article:visible').count(),0)
+    await page.close()
+    assert.deepEqual(errors,[])
+  }
+})

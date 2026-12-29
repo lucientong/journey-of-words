@@ -50,6 +50,9 @@ function navigation(unit) {
     return join((rows.length-pairs)+t(' 条用例',' usages'),pairs+t(' 条对译',' pairs'))
   }
   const hits=matching(unit)
+  if($('#exhibit')) document.dispatchEvent(new CustomEvent('exhibit-selection',{
+    detail:{hits,unit,link:u=>link(u,true),lang:state.lang}
+  }))
   const rows=hits.filter(u=>!state.at||u.moment===unit.moment)
   $('#topics').replaceChildren()
   topics.forEach((topic,i)=>{
@@ -248,6 +251,7 @@ function render(unit) {
   article.append(p(join(unit.version,unit.id,'rev '+unit.rev),'meta'))
 }
 function fail() {
+  if($('#exhibit')) $('#exhibit').hidden=true
   $('#workspace').hidden=true
   $('#intro').hidden=true
   $('#locale').hidden=true
@@ -273,6 +277,10 @@ try {
   const response=await fetch('/catalog.json',{headers:{'X-Local-Reader':'1'},cache:'no-store'})
   if(!response.ok) throw Error()
   catalog=await response.json()
+  if($('#exhibit')) {
+    if(!catalog.proposal) throw Error()
+    await import('/exhibit.js')
+  }
   topics=[]
   for(const u of [...catalog.units.filter(u=>u.focus),...catalog.units]) {
     if(group(u)<0) topics.push(u.topic)

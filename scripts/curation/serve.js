@@ -13,6 +13,10 @@ export function preview(configPath,pin,port=0) {
     ['/reader.css',['text/css',file('reader.css')]],
     ['/catalog.json',['application/json',catalog]]
   ])
+  return listen(routes,port)
+}
+
+export function listen(routes,port) {
   const server=createServer((req,res)=>{
     const host='127.0.0.1:'+server.address().port
     const h=req.headers
@@ -20,7 +24,7 @@ export function preview(configPath,pin,port=0) {
       'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
       'X-DNS-Prefetch-Control':'off','Referrer-Policy':'no-referrer',
       'Cross-Origin-Resource-Policy':'same-origin','Cross-Origin-Opener-Policy':'same-origin',
-      'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+      'Content-Security-Policy':"default-src 'none'; "+(routes.has('/land.svg')?"img-src 'self'; ":"")+"script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
     }))
     if (req.method!=='GET' || h.host!==host || (h.origin && h.origin!=='http://'+host) ||
         (h['sec-fetch-site'] && !['none','same-origin'].includes(h['sec-fetch-site'])) ||
