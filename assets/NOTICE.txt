@@ -1,0 +1,10 @@
+Made with Natural Earth. Public domain.
+https://www.naturalearthdata.com/about/terms-of-use/
+https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/
+Natural Earth vector repository tag v5.1.2, ne_50m_land.geojson
+https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_land.geojson
+Source SHA-256 e874b27a51d146452be360cafb3cc50c86001074a67d534113e6534682f9826b
+
+land.svg is a quantized projection of the land polygons at 1:50m.
+Modern coastlines for orientation only. No political boundaries or historical reconstructions.
+To regenerate from the linked file, run node scripts/land.js /path/to/ne_50m_land.geojson

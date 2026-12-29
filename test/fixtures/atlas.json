@@ -1,0 +1,827 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetVersion": "synthetic-atlas-01",
+  "mode": "synthetic",
+  "concepts": [
+    {
+      "id": "c.t",
+      "rev": 1,
+      "review": "reviewed",
+      "labels": {
+        "zh": "纹记",
+        "en": "Marks"
+      },
+      "intro": {
+        "zh": "同一种写法，能留下几种意义？",
+        "en": "How many meanings can a single form hold?"
+      }
+    }
+  ],
+  "forms": [
+    {
+      "id": "f.1",
+      "rev": 1,
+      "review": "reviewed",
+      "text": "vaa",
+      "language": "x-a",
+      "script": "Latn",
+      "reading": null
+    },
+    {
+      "id": "f.2",
+      "rev": 1,
+      "review": "reviewed",
+      "text": "vaa",
+      "language": "x-b",
+      "script": "Latn",
+      "reading": null
+    },
+    {
+      "id": "f.3",
+      "rev": 1,
+      "review": "reviewed",
+      "text": "ルン",
+      "language": "x-b",
+      "script": "Kana",
+      "reading": null
+    },
+    {
+      "id": "f.4",
+      "rev": 1,
+      "review": "reviewed",
+      "text": "렘",
+      "language": "x-c",
+      "script": "Hang",
+      "reading": null
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.1",
+      "rev": 1,
+      "review": "reviewed",
+      "conceptId": "c.t",
+      "language": "x-a",
+      "community": "甲",
+      "definition": {
+        "zh": "刻纹",
+        "en": "Carving"
+      }
+    },
+    {
+      "id": "s.2",
+      "rev": 1,
+      "review": "reviewed",
+      "conceptId": "c.t",
+      "language": "x-b",
+      "community": "乙",
+      "definition": {
+        "zh": "印记",
+        "en": "Seal"
+      }
+    },
+    {
+      "id": "s.3",
+      "rev": 1,
+      "review": "reviewed",
+      "conceptId": "c.t",
+      "language": "x-b",
+      "community": "乙",
+      "definition": {
+        "zh": "通行符",
+        "en": "Pass"
+      }
+    },
+    {
+      "id": "s.4",
+      "rev": 1,
+      "review": "reviewed",
+      "conceptId": "c.t",
+      "language": "x-b",
+      "community": "乙",
+      "definition": {
+        "zh": "持符权",
+        "en": "Entitlement"
+      }
+    },
+    {
+      "id": "s.5",
+      "rev": 1,
+      "review": "reviewed",
+      "conceptId": "c.t",
+      "language": "x-c",
+      "community": "丙",
+      "definition": {
+        "zh": "引路标",
+        "en": "Waymark"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "d.demo",
+      "rev": 1,
+      "review": "reviewed",
+      "title": "虚构用例及说明册",
+      "edition": "虚构测试组 · 示例第一册",
+      "url": null,
+      "provenance": "虚构样本，无史料价值",
+      "rights": "excerpt",
+      "credit": "Synthetic interface test"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e.1",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 1",
+      "kind": "passage",
+      "original": "vaa · ora",
+      "language": "x-a",
+      "translation": {
+        "zh": "石上留下一道刻纹。",
+        "en": "A carving on stone."
+      },
+      "translator": "虚构译者",
+      "note": "虚构语境指刻纹"
+    },
+    {
+      "id": "e.2",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 2",
+      "kind": "passage",
+      "original": "na vaa",
+      "language": "x-b",
+      "translation": {
+        "zh": "印记尚在。",
+        "en": "The seal remains."
+      },
+      "translator": "虚构译者",
+      "note": "虚构语境指印记"
+    },
+    {
+      "id": "e.3",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 3",
+      "kind": "passage",
+      "original": "vaa · ila",
+      "language": "x-b",
+      "translation": {
+        "zh": "持符者可过。",
+        "en": "The pass allows entry."
+      },
+      "translator": "虚构译者",
+      "note": "虚构语境指通行符"
+    },
+    {
+      "id": "e.4",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 4",
+      "kind": "passage",
+      "original": "en vaa",
+      "language": "x-b",
+      "translation": {
+        "zh": "在册尾留下印记。",
+        "en": "A seal at the end of the book."
+      },
+      "translator": "虚构译者",
+      "note": "虚构语境指印记"
+    },
+    {
+      "id": "e.5",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 5",
+      "kind": "passage",
+      "original": "ルン・ア",
+      "language": "x-b",
+      "translation": {
+        "zh": "他有持符的权利。",
+        "en": "He may hold a pass."
+      },
+      "translator": "虚构译者",
+      "note": "虚构语境指持符权"
+    },
+    {
+      "id": "e.6",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 6",
+      "kind": "passage",
+      "original": "vaa · si",
+      "language": "x-b",
+      "translation": {
+        "zh": "印记在册。",
+        "en": "The seal appears in the register."
+      },
+      "translator": "虚构译者",
+      "note": "虚构语境指印记"
+    },
+    {
+      "id": "e.7",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 7",
+      "kind": "passage",
+      "original": "렘 · 나",
+      "language": "x-c",
+      "translation": {
+        "zh": "循引路标前行。",
+        "en": "Follow the waymark."
+      },
+      "translator": "虚构译者",
+      "note": "虚构语境指引路标"
+    },
+    {
+      "id": "e.8",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 8",
+      "kind": "passage",
+      "original": "vaa · ela",
+      "language": "x-a",
+      "translation": {
+        "zh": "刻纹仍清晰。",
+        "en": "The carving is clear."
+      },
+      "translator": "虚构译者",
+      "note": "虚构语境指刻纹"
+    },
+    {
+      "id": "e.9",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 9",
+      "kind": "passage",
+      "original": "오 · 렘",
+      "language": "x-c",
+      "translation": {
+        "zh": "引路标在前。",
+        "en": "A waymark ahead."
+      },
+      "translator": "虚构译者",
+      "note": "虚构语境指引路标"
+    },
+    {
+      "id": "e.ctx",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 ctx",
+      "kind": "context",
+      "original": null,
+      "language": "zh",
+      "translation": null,
+      "translator": null,
+      "note": "仅作环境说明，不含目标词形",
+      "date": {
+        "lo": 105,
+        "hi": 115,
+        "precision": "range",
+        "label": "105–115",
+        "basis": "收录",
+        "note": "仅供测试，虚构年表"
+      },
+      "place": {
+        "label": "甲湾",
+        "role": "use",
+        "precision": "point",
+        "lat": 32,
+        "lon": 44,
+        "note": "虚构地点，坐标仅用于渲染测试"
+      }
+    },
+    {
+      "id": "e.loan",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 loan",
+      "kind": "argument",
+      "original": null,
+      "language": "zh",
+      "translation": null,
+      "translator": null,
+      "note": "虚构说明明确从甲条 1 借构为乙条 3，沿用乙的旧形式并吸收外来义。"
+    },
+    {
+      "id": "e.geo",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 geo",
+      "kind": "argument",
+      "original": null,
+      "language": "zh",
+      "translation": null,
+      "translator": null,
+      "note": "虚构记录明确在甲湾、乙岬两地间发生接触。"
+    },
+    {
+      "id": "e.ext",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 ext",
+      "kind": "argument",
+      "original": null,
+      "language": "zh",
+      "translation": null,
+      "translator": null,
+      "note": "说明册推测条 3 引申为条 5，机制和方向待核。"
+    },
+    {
+      "id": "e.diff",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 diff",
+      "kind": "argument",
+      "original": null,
+      "language": "zh",
+      "translation": null,
+      "translator": null,
+      "note": "一种解释认为条 7 借译条 3，另有异议。"
+    },
+    {
+      "id": "e.other",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 other",
+      "kind": "argument",
+      "original": null,
+      "language": "zh",
+      "translation": null,
+      "translator": null,
+      "note": "另一种解读主张独立命名。"
+    },
+    {
+      "id": "e.cont",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 cont",
+      "kind": "argument",
+      "original": null,
+      "language": "zh",
+      "translation": null,
+      "translator": null,
+      "note": "条 2 至条 4 有逐年使用记录的虚构说明。"
+    },
+    {
+      "id": "e.neg",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 neg",
+      "kind": "negative",
+      "original": null,
+      "language": "zh",
+      "translation": null,
+      "translator": null,
+      "note": "仅查虚构乙册 151–239 年索引，未命中，缺卷。"
+    },
+    {
+      "id": "e.read",
+      "rev": 1,
+      "review": "reviewed",
+      "sourceId": "d.demo",
+      "conceptId": "c.t",
+      "locator": "虚构条目 7b",
+      "kind": "argument",
+      "original": null,
+      "language": "zh",
+      "translation": null,
+      "translator": null,
+      "note": "另一种解读认为此处指路牌上的刻纹。"
+    }
+  ],
+  "attestations": [
+    {
+      "id": "a.1",
+      "rev": 1,
+      "review": "reviewed",
+      "formId": "f.1",
+      "senseId": "s.1",
+      "date": {
+        "lo": 100,
+        "hi": 100,
+        "precision": "exact",
+        "label": "100",
+        "basis": "见证",
+        "note": "仅供测试，虚构年表"
+      },
+      "place": {
+        "label": "甲湾",
+        "role": "use",
+        "precision": "point",
+        "lat": 32,
+        "lon": 44,
+        "note": "虚构地点，坐标仅用于渲染测试"
+      },
+      "support": [
+        "e.1"
+      ],
+      "counter": [],
+      "alternatives": [],
+      "status": "attested",
+      "rationale": "在此处解为刻纹"
+    },
+    {
+      "id": "a.2",
+      "rev": 1,
+      "review": "reviewed",
+      "formId": "f.2",
+      "senseId": "s.2",
+      "date": {
+        "lo": 120,
+        "hi": 120,
+        "precision": "exact",
+        "label": "120",
+        "basis": "见证",
+        "note": "仅供测试，虚构年表"
+      },
+      "place": {
+        "label": "乙岬",
+        "role": "use",
+        "precision": "point",
+        "lat": 23,
+        "lon": 82,
+        "note": "虚构地点，坐标仅用于渲染测试"
+      },
+      "support": [
+        "e.2"
+      ],
+      "counter": [],
+      "alternatives": [],
+      "status": "attested",
+      "rationale": "在此处解为印记"
+    },
+    {
+      "id": "a.3",
+      "rev": 1,
+      "review": "reviewed",
+      "formId": "f.2",
+      "senseId": "s.3",
+      "date": {
+        "lo": 150,
+        "hi": 150,
+        "precision": "exact",
+        "label": "150",
+        "basis": "见证",
+        "note": "仅供测试，虚构年表"
+      },
+      "place": {
+        "label": "乙岬",
+        "role": "use",
+        "precision": "point",
+        "lat": 23,
+        "lon": 82,
+        "note": "虚构地点，坐标仅用于渲染测试"
+      },
+      "support": [
+        "e.3"
+      ],
+      "counter": [],
+      "alternatives": [],
+      "status": "attested",
+      "rationale": "在此处解为通行符"
+    },
+    {
+      "id": "a.4",
+      "rev": 1,
+      "review": "reviewed",
+      "formId": "f.2",
+      "senseId": "s.2",
+      "date": {
+        "lo": 150,
+        "hi": 150,
+        "precision": "exact",
+        "label": "150",
+        "basis": "见证",
+        "note": "仅供测试，虚构年表"
+      },
+      "place": {
+        "label": "乙岬",
+        "role": "use",
+        "precision": "point",
+        "lat": 23,
+        "lon": 82,
+        "note": "虚构地点，坐标仅用于渲染测试"
+      },
+      "support": [
+        "e.4"
+      ],
+      "counter": [],
+      "alternatives": [],
+      "status": "attested",
+      "rationale": "在此处解为印记"
+    },
+    {
+      "id": "a.5",
+      "rev": 1,
+      "review": "reviewed",
+      "formId": "f.3",
+      "senseId": "s.4",
+      "date": {
+        "lo": 160,
+        "hi": 175,
+        "precision": "approx",
+        "label": "约 160–175",
+        "basis": "见证",
+        "note": "仅供测试，虚构年表"
+      },
+      "place": null,
+      "support": [
+        "e.5"
+      ],
+      "counter": [],
+      "alternatives": [],
+      "status": "attested",
+      "rationale": "在此处解为持符权"
+    },
+    {
+      "id": "a.6",
+      "rev": 1,
+      "review": "reviewed",
+      "formId": "f.2",
+      "senseId": "s.2",
+      "date": {
+        "lo": 240,
+        "hi": 240,
+        "precision": "exact",
+        "label": "240",
+        "basis": "见证",
+        "note": "仅供测试，虚构年表"
+      },
+      "place": {
+        "label": "乙岬",
+        "role": "use",
+        "precision": "point",
+        "lat": 23,
+        "lon": 82,
+        "note": "虚构地点，坐标仅用于渲染测试"
+      },
+      "support": [
+        "e.6"
+      ],
+      "counter": [],
+      "alternatives": [],
+      "status": "attested",
+      "rationale": "在此处解为印记"
+    },
+    {
+      "id": "a.7",
+      "rev": 1,
+      "review": "reviewed",
+      "formId": "f.4",
+      "senseId": "s.5",
+      "date": {
+        "lo": 250,
+        "hi": 250,
+        "precision": "exact",
+        "label": "250",
+        "basis": "见证",
+        "note": "仅供测试，虚构年表"
+      },
+      "place": {
+        "label": "丙岛",
+        "role": "use",
+        "precision": "point",
+        "lat": 34,
+        "lon": 134,
+        "note": "虚构地点，坐标仅用于渲染测试"
+      },
+      "support": [
+        "e.7"
+      ],
+      "counter": [
+        "e.read"
+      ],
+      "alternatives": [],
+      "status": "contested",
+      "rationale": "在此处解为引路标"
+    },
+    {
+      "id": "a.8",
+      "rev": 1,
+      "review": "reviewed",
+      "formId": "f.1",
+      "senseId": "s.1",
+      "date": {
+        "lo": null,
+        "hi": null,
+        "precision": "unknown",
+        "label": "年代未定",
+        "basis": "见证",
+        "note": "仅供测试，虚构年表"
+      },
+      "place": null,
+      "support": [
+        "e.8"
+      ],
+      "counter": [],
+      "alternatives": [],
+      "status": "attested",
+      "rationale": "在此处解为刻纹"
+    },
+    {
+      "id": "a.9",
+      "rev": 1,
+      "review": "reviewed",
+      "formId": "f.4",
+      "senseId": "s.5",
+      "date": {
+        "lo": 280,
+        "hi": null,
+        "precision": "after",
+        "label": "不早于 280",
+        "basis": "见证",
+        "note": "仅供测试，虚构年表"
+      },
+      "place": {
+        "label": "丙岛",
+        "role": "use",
+        "precision": "point",
+        "lat": 34,
+        "lon": 134,
+        "note": "虚构地点，坐标仅用于渲染测试"
+      },
+      "support": [
+        "e.9"
+      ],
+      "counter": [],
+      "alternatives": [],
+      "status": "attested",
+      "rationale": "在此处解为引路标"
+    }
+  ],
+  "relations": [
+    {
+      "id": "r.1",
+      "rev": 1,
+      "review": "reviewed",
+      "from": "a.1",
+      "to": "a.3",
+      "kind": "semantic_borrowing",
+      "direction": "forward",
+      "date": {
+        "lo": 140,
+        "hi": 140,
+        "precision": "exact",
+        "label": "140",
+        "basis": "关系",
+        "note": "仅供测试，虚构年表"
+      },
+      "geographicSupport": [
+        "e.geo"
+      ],
+      "support": [
+        "e.loan"
+      ],
+      "counter": [],
+      "alternatives": [],
+      "status": "documented",
+      "rationale": "虚构的外来义进入旧词形"
+    },
+    {
+      "id": "r.2",
+      "rev": 1,
+      "review": "reviewed",
+      "from": "a.3",
+      "to": "a.5",
+      "kind": "semantic_extension",
+      "direction": "forward",
+      "date": {
+        "lo": 155,
+        "hi": 155,
+        "precision": "exact",
+        "label": "155",
+        "basis": "关系",
+        "note": "仅供测试，虚构年表"
+      },
+      "support": [
+        "e.ext"
+      ],
+      "counter": [],
+      "alternatives": [],
+      "status": "hypothesis",
+      "rationale": "推测义项引申"
+    },
+    {
+      "id": "r.3",
+      "rev": 1,
+      "review": "reviewed",
+      "from": "a.3",
+      "to": "a.7",
+      "kind": "calque",
+      "direction": "unknown",
+      "date": {
+        "lo": 180,
+        "hi": 210,
+        "precision": "range",
+        "label": "180–210",
+        "basis": "关系",
+        "note": "仅供测试，虚构年表"
+      },
+      "support": [
+        "e.diff"
+      ],
+      "counter": [
+        "e.other"
+      ],
+      "alternatives": [],
+      "status": "contested",
+      "rationale": "借译说有争议，未定方向"
+    }
+  ],
+  "continuities": [
+    {
+      "id": "k.1",
+      "rev": 1,
+      "review": "reviewed",
+      "formId": "f.2",
+      "senseId": "s.2",
+      "scope": "乙册",
+      "anchors": [
+        "a.2",
+        "a.4"
+      ],
+      "kind": "continued_use",
+      "date": {
+        "lo": 120,
+        "hi": 150,
+        "precision": "range",
+        "label": "120–150",
+        "basis": "使用期",
+        "note": "仅供测试，虚构年表"
+      },
+      "support": [
+        "e.cont"
+      ],
+      "counter": [],
+      "alternatives": [],
+      "status": "documented",
+      "rationale": "乙册有独立连续使用论证"
+    },
+    {
+      "id": "k.2",
+      "rev": 1,
+      "review": "reviewed",
+      "formId": "f.2",
+      "senseId": "s.2",
+      "scope": "乙册",
+      "anchors": [
+        "a.4",
+        "a.6"
+      ],
+      "kind": "evidence_gap",
+      "date": {
+        "lo": 151,
+        "hi": 239,
+        "precision": "range",
+        "label": "151–239",
+        "basis": "检索期",
+        "note": "仅供测试，虚构年表"
+      },
+      "support": [
+        "e.neg"
+      ],
+      "counter": [],
+      "alternatives": [],
+      "status": "unknown",
+      "rationale": "仅查乙册，缺卷，不能推出停止使用"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="词语的旅行 · 虚构演示 / The Journey of Words · Synthetic interaction demo">
+<title>词语的旅行 · 虚构演示</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./src/style.css">
+<script type="module" src="./src/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#time" data-en="Skip to timeline">跳到年表</a>
+<a class="skip" href="#card" data-en="Skip to evidence">跳到证据</a>
+<header>
+  <svg class="seal" viewBox="0 0 44 44" fill="none" stroke="currentColor" aria-hidden="true">
+    <circle cx="22" cy="22" r="17"/><ellipse cx="22" cy="22" rx="8" ry="17" transform="rotate(25 22 22)"/>
+    <ellipse cx="22" cy="22" rx="22" ry="6" transform="rotate(-25 22 22)"/><circle cx="36" cy="12" r="2.5" fill="currentColor"/>
+  </svg>
+  <div class="brand">词语的旅行 <small>THE JOURNEY OF WORDS</small></div>
+  <div class="spacer"></div>
+  <a href="./text.html" data-en="Text only">纯文本</a>
+  <button id="tour">导览</button>
+  <button id="lang">EN</button>
+</header>
+<div id="loading"><a href="./">重试 / Retry</a> · 虚构演示 · <a href="./text.html">纯文本 / Text only</a></div>
+<main hidden>
+  <div class="intro">
+    <h1 id="title"></h1><span class="tag" data-en="Synthetic demo">虚构演示</span>
+    <span id="coverage"></span><div class="spacer"></div>
+    <input id="search" type="search" autocomplete="off" placeholder="查词形、语言、文献…" aria-label="查词形、语言、文献">
+    <button id="clear" data-en="Reset">重置</button>
+  </div>
+  <p id="question"></p>
+  <div class="workspace">
+    <div class="atlas" id="atlas">
+      <nav class="views">
+        <button data-view="branch" data-en="Branches">分支</button>
+        <button data-view="earth" data-en="Globe">地球</button>
+        <button data-view="list" data-en="List">列表</button>
+      </nav>
+      <section class="map">
+        <div id="earth" data-mode="loading">
+          <img alt="" src="./assets/land.svg">
+          <canvas tabindex="0" aria-label="拖动或方向键旋转，Home 复位"></canvas>
+          <svg class="arcs" aria-hidden="true"></svg>
+          <div class="pins"></div>
+          <div class="tools">
+            <button data-action="plus">＋</button><button data-action="minus">−</button>
+            <button data-action="reset">◎</button>
+          </div>
+        </div>
+        <div class="map-title">
+          <small data-en="SYNTHETIC DEMO">虚构演示</small>
+          <strong id="location"></strong><span id="coords"></span>
+        </div>
+        <span class="map-note" id="map-note"></span>
+        <button id="places" data-en="Places">地点清单</button>
+      </section>
+      <section class="time">
+        <button id="prev">‹</button><output id="year" for="time"></output><button id="next">›</button>
+        <input type="range" id="time">
+        <button id="play" data-en="Play">播放</button>
+      </section>
+      <section id="branches">
+        <div class="bar">
+          <h2 data-en="Senses over time">义项分支</h2>
+          <button id="list" data-en="List">列表</button>
+          <div class="spacer"></div>
+          <label><input type="checkbox" id="hyp"><span data-en="Hypotheses">研究假说</span></label>
+        </div>
+        <div id="graph"></div>
+        <div id="undated"></div>
+        <div id="legend" data-en="→ Documented　 ⇢ Hypothesis　 ═ Continued use　 [ ] Evidence gap">→ 有据关系　 ⇢ 假说　 ═ 持续使用　 [ ] 证据空白</div>
+      </section>
+      <section id="records"></section>
+    </div>
+    <aside>
+      <div class="bar">
+        <h2 data-en="Evidence">证据展柜</h2><span class="tag" data-en="Synthetic demo">虚构演示</span>
+        <div class="spacer"></div><button id="back" data-en="Back">返回</button>
+      </div>
+      <p id="notice" role="status"></p>
+      <a class="jump" href="#card" data-en="Read evidence">读原文</a>
+      <div id="card" tabindex="-1"></div>
+      <div class="actions"><button id="pin" data-en="Compare">加入对照</button>
+        <button id="copy" data-en="Copy link">复制链接</button></div>
+      <div id="compare"></div>
+    </aside>
+  </div>
+  <footer><span data-en="Fictional records and places · Modern coastlines for reference">用例与地点均为虚构 · 现代海岸仅供定位</span>
+    <a href="./assets/NOTICE.txt">Natural Earth ↗</a></footer>
+</main>
+<dialog><div class="bar"><h2 data-en="Places · Synthetic demo">地点清单 · 虚构演示</h2>
+<button id="close" data-en="Close">关闭</button></div><div id="place-list"></div></dialog>
+</body>
+</html>
