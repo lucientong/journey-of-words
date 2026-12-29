@@ -15,10 +15,11 @@ before(async()=>{
 after(async()=>{await browser?.close();server?.close()})
 
 async function open(t,width,height,opts={}) {
-  const page=await browser.newPage({viewport:{width,height},hasTouch:width<768,
+  const context=await browser.newContext({viewport:{width,height},hasTouch:width<768,
     isMobile:width<768,reducedMotion:'reduce',...opts})
+  const page=await context.newPage()
   const errors=[]
-  t.after(async()=>{await page.close();assert.deepEqual(errors,[])})
+  t.after(async()=>{await context.close();assert.deepEqual(errors,[])})
   page.on('pageerror',err=>errors.push(err.message))
   page.on('console',msg=>{if(msg.type()==='error') errors.push(msg.text())})
   page.on('request',req=>{if(!req.url().startsWith(url)) errors.push(req.url())})
@@ -194,9 +195,36 @@ for (const [width,height] of [[320,640],[390,844],[1024,768],[1440,900]]) {
   })
 }
 
+test('F2 document links stay independent of application state',async t=>{
+  const page=await open(t,390,844)
+  const source='https://archive.example.org/document#card'
+  await page.route('**/atlas.json',async route=>{
+    const json=await (await route.fetch()).json()
+    json.sources[0].url=source
+    await route.fulfill({json})
+  })
+  await page.goto(url)
+  await page.click('#lang')
+  await page.fill('#search','x-b')
+  await page.click('#card details summary')
+  const link=page.locator('#card details a')
+  assert.equal(await link.getAttribute('href'),source)
+  assert.equal(await link.getAttribute('rel'),'noopener noreferrer')
+  assert.equal(await link.getAttribute('target'),'_blank')
+  assert.equal(await page.getAttribute('.jump','href'),page.url())
+  assert.equal(new URL(page.url()).origin,new URL(url).origin)
+})
+
 for (const width of [320,360,390,430,1440]) {
   test('F2 skip and copy preserve the canonical evidence URL '+width,async t=>{
-    const page=await open(t,width,844)
+    const height=width===320?640:844
+    const page=await open(t,width,height)
+    if (width===320) await page.context().addInitScript(()=>{
+      const get=HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext=function(type,...args) {
+        return type.startsWith('webgl') ? null : get.call(this,type,...args)
+      }
+    })
     await page.addInitScript(()=>{
       Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.copied=value}}})
     })
@@ -221,17 +249,44 @@ for (const width of [320,360,390,430,1440]) {
     await page.click('#copy')
     const copied=await page.evaluate(()=>window.copied)
     assert.equal(copied,expected)
-    const second=await open(t,width,844)
-    await second.goto(copied)
-    await page.reload()
-    for(const p of [page,second]){
+    async function restored(p) {
       await p.waitForSelector('#card h3')
       assert.equal(p.url(),expected)
       assert.match(await p.innerText('#card'),/Waymark/)
       assert.match(await p.innerText('#compare'),/Pass/)
       assert.equal(await p.inputValue('#search'),'x-c')
       assert.ok(await p.isChecked('#hyp'))
+      assert.equal(await p.innerText('#year'),'250')
+      assert.equal(await p.getAttribute('html','lang'),'en')
+      assert.match(await p.innerText('#compare'),/Outside filters/)
+      for(const link of await p.locator('.jump,.skip').all()) assert.equal(await link.getAttribute('href'),expected)
     }
+    const second=await open(t,width,height)
+    await second.goto(copied)
+    await restored(second)
+    await page.reload()
+    await restored(page)
+    if (width!==320 && width!==390) return
+
+    const jump=page.locator('.jump')
+    const direct=await page.context().newPage()
+    await direct.goto(await jump.getAttribute('href'))
+    await restored(direct)
+    await direct.close()
+    for (const options of [{button:'middle'},{modifiers:['ControlOrMeta']}]) {
+      const [tab]=await Promise.all([page.context().waitForEvent('page',{timeout:5000}),jump.click(options)])
+      await restored(tab)
+      const mode=width===320?'flat':'globe'
+      await tab.waitForSelector('#earth[data-mode='+mode+']',{state:'attached'})
+      console.log('F2',width,mode,options,tab.url())
+      await tab.close()
+      assert.equal(page.url(),expected)
+    }
+    await jump.press('Enter')
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'card')
+    await page.click('#clear')
+    assert.notEqual(page.url(),expected)
+    assert.equal(await jump.getAttribute('href'),page.url())
   })
 }
 

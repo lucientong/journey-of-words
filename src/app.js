@@ -38,6 +38,7 @@ async function init() {
   let invalid=!valid || !Number.isInteger(end) || end<start || end>last
   if (invalid) { end=last; selected='' }
   let historyStack=[], timer, step=-1, shareURL
+  const jumps=all('a[data-focus]')
   const t=(zh,eng)=>en?eng:zh
   const label=obj=>obj[en?'en':'zh'] ?? Object.values(obj)[0]
   const earth=globe($('#earth'),choose)
@@ -162,6 +163,8 @@ async function init() {
     if (q) state.set('q',q)
     shareURL=new URL('#'+state,location.href).href
     history.replaceState(null,'',shareURL)
+    // Native navigation and Copy Link Address read href without firing click.
+    for (const link of jumps) link.href=shareURL
   }
   function manual() { stop(); step=-1; render() }
   function advance(dir) {
@@ -205,10 +208,11 @@ async function init() {
   $('#close').onclick=()=>dialog.close()
   $('#back').onclick=()=>{selected=historyStack.pop();manual()}
   $('#pin').onclick=()=>{pinned=pinned?null:by.get(selected);manual()}
-  for (const link of all('.jump,.skip')) link.onclick=event=>{
+  for (const link of jumps) link.onclick=event=>{
+    if (event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     stop()
-    const target=$(link.hash)
+    const target=document.getElementById(link.dataset.focus)
     target.focus({preventScroll:true})
     target.scrollIntoView({block:'start',behavior:'instant'})
   }

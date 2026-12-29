@@ -10,8 +10,8 @@
 <script type="module" src="./src/app.js"></script>
 </head>
 <body>
-<a class="skip" href="#time" data-en="Skip to timeline">跳到年表</a>
-<a class="skip" href="#card" data-en="Skip to evidence">跳到证据</a>
+<a class="skip" data-focus="time" href="#time" data-en="Skip to timeline">跳到年表</a>
+<a class="skip" data-focus="card" href="#card" data-en="Skip to evidence">跳到证据</a>
 <header>
   <svg class="seal" viewBox="0 0 44 44" fill="none" stroke="currentColor" aria-hidden="true">
     <circle cx="22" cy="22" r="17"/><ellipse cx="22" cy="22" rx="8" ry="17" transform="rotate(25 22 22)"/>
@@ -81,7 +81,7 @@
         <div class="spacer"></div><button id="back" data-en="Back">返回</button>
       </div>
       <p id="notice" role="status"></p>
-      <a class="jump" href="#card" data-en="Read evidence">读原文</a>
+      <a class="jump" data-focus="card" href="./" data-en="Read evidence">读原文</a>
       <div id="card" tabindex="-1"></div>
       <div class="actions"><button id="pin" data-en="Compare">加入对照</button>
         <button id="copy" data-en="Copy link">复制链接</button></div>
