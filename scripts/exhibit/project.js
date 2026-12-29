@@ -19,10 +19,33 @@ const scopes={
   attestations:['TEXTUAL_USAGE','date.label date.basis date.note','rationale'],
   relations:['DOCUMENT_TRANSLATION','kind direction date.label date.basis date.note rationale']
 }
-function pinned(path,digest) {
+export function pinned(path,digest) {
   const b=readFileSync(path)
   check(createHash('sha256').update(b).digest('hex')===digest,'digest')
   return b
+}
+
+export function projectFields(x,g){
+  check(g.decision==='CONTENT_ONLY'&&Object.hasOwn(scopes,g.table),'decision')
+  const [scope,base,extra]=scopes[g.table]
+  const fields=base.split(' ')
+  if(extra&&g.allowedFields.includes(extra)) fields.push(extra)
+  check(scope===g.scope&&same(g.allowedFields,fields),'fields')
+  // Only scalar paths in the verified grant can enter the view.
+  const view={}
+  for(const key of fields){
+    const [parent,child]=key.split('.')
+    const val=child?x[parent][child]:x[parent]
+    check(typeof val==='string'&&val.trim(),'empty field')
+    if(child)(view[parent]??={})[child]=val
+    else view[parent]=val
+  }
+  const deps=[x.conceptId,x.sourceId,x.formId,x.senseId,x.from,x.to,...(x.support||[])].filter(Boolean)
+  check(same(g.dependencies,[...new Set(deps)]),'dependency list')
+  if(g.table==='sources') check(x.rights==='link_only'&&g.rights===x.rights&&g.url===x.url&&sourceURL(x.url),'source')
+  if(g.table==='evidence') check(g.kind===x.kind&&x.sourceId===g.sourceId&&x.locator===g.locator&&
+    !x.original&&!x.translation&&!x.translator,'reference')
+  return view
 }
 
 export function loadProposal(configPath,pin) {
@@ -67,25 +90,7 @@ export function loadProposal(configPath,pin) {
       continue
     }
     const {x}=row
-    check(g.decision==='CONTENT_ONLY'&&Object.hasOwn(scopes,g.table),'decision')
-    const [scope,base,extra]=scopes[g.table]
-    const fields=base.split(' ')
-    if(extra&&g.allowedFields.includes(extra)) fields.push(extra)
-    check(scope===g.scope&&same(g.allowedFields,fields),'fields')
-    // Only scalar paths in the verified grant can enter the view.
-    const view=row.view={}
-    for(const key of fields){
-      const [parent,child]=key.split('.')
-      const val=child?x[parent][child]:x[parent]
-      check(typeof val==='string'&&val.trim(),'empty field')
-      if(child)(view[parent]??={})[child]=val
-      else view[parent]=val
-    }
-    const deps=[x.conceptId,x.sourceId,x.formId,x.senseId,x.from,x.to,...(x.support||[])].filter(Boolean)
-    check(same(g.dependencies,[...new Set(deps)]),'dependency list')
-    if(g.table==='sources') check(x.rights==='link_only'&&g.rights===x.rights&&g.url===x.url&&sourceURL(x.url),'source')
-    if(g.table==='evidence') check(g.kind===x.kind&&x.sourceId===g.sourceId&&x.locator===g.locator&&
-      !x.original&&!x.translation&&!x.translator,'reference')
+    const view=row.view=projectFields(x,g)
     if(x.support){
       check(g.limit?.trim()&&Array.isArray(g.showTogether)&&!x.place&&!x.geographicSupport?.length&&
         !x.counter.length&&!x.alternatives.length&&x.support.length&&

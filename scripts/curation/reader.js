@@ -18,15 +18,17 @@ function names(unit){
   return endpoints.join(' → ')
 }
 const date=claim=>claim.date.label || t('日期未详','Date unavailable')
+const primary=u=>u.citations[(u.relation||u.usages[0]).refs[0]-1]
 const heading=u=>join(date(u.relation||u.usages[0]),names(u),u.usages[0].form.language,
-  u.citations[0].source.title)
+  primary(u).source.title,u.groupLimit&&primary(u).locator)
 const chinese=(text,cls)=>Object.assign(p(text,cls),{lang:'zh'})
-const rank=u=>typeof u.moment==='number'?u.moment:u.moment==='bounds'?Number.MAX_VALUE:Infinity
+const rank=u=>typeof u.moment==='number'?u.moment:['bounds','upper'].includes(u.moment)?Number.MAX_VALUE:Infinity
 const byTime=(a,b)=>rank(a)-rank(b)
 const moment=u=>u.moment==='undated'?t('无年材料','Undated'):
+  u.moment==='upper'?t('时间上界','Upper bound'):
   u.moment==='bounds'?t('时间范围','Bounds'):date(u.relation||u.usages[0])
 const group=unit=>topics.findIndex(label=>label.zh===unit.topic.zh && label.en===unit.topic.en)
-const link=(unit,at=state.at)=>'#'+new URLSearchParams({review:catalog.review,lang:state.lang,scope:state.scope,
+const link=(unit,at=state.at)=>'#'+new URLSearchParams({review:unit.review||catalog.review,lang:state.lang,scope:state.scope,
   kind:state.kind,version:unit.version,digest:unit.digest,id:unit.id,rev:unit.rev,...(at?{at:'1'}:{})})
 const visible=()=>catalog.units.filter(u=>(state.scope==='all'||u.focus) &&
   (state.kind==='both'||(u.relation?'pair':'usage')===state.kind))
@@ -101,8 +103,10 @@ function navigation(unit) {
   $('#items').replaceChildren(...rows.map((u,i)=>{
     const a=make('a')
     a.href=link(u)
-    a.append(make('small',join(date(u.relation||u.usages[0]),(u.relation||u.usages[0]).date.basis)),
+    a.append(Object.assign(make('small',join(date(u.relation||u.usages[0]),(u.relation||u.usages[0]).date.basis)),{lang:'zh'}),
       make('span',names(u)),make('small',u.relation?t('文内对译','Translation pair'):u.usages[0].sense.community))
+    if(u.groupLimit&&!u.relation&&rows.some(v=>v!==u&&names(v)===names(u)))
+      a.append(make('small',primary(u).locator))
     if(u===unit) a.setAttribute('aria-current','page')
     return a
   }))
@@ -138,7 +142,7 @@ function detail(claim) {
     section.append(make('h3',form.text),p(join(form.language,form.script,sense.community),'meta'),
       p(localized(sense.definition),'sense'))
   }
-  section.append(chinese(claim.limit,'limit'))
+  if(claim.limit) section.append(chinese(claim.limit,'limit'))
   if(claim.rationale) section.append(chinese(claim.rationale))
   section.append(chinese(join(date(claim),claim.date.basis,claim.date.note),'meta'))
   if(claim.form && !catalog.proposal) section.append(p(place?join(place.role==='use'?t('适用语境','Use context'):
@@ -174,6 +178,8 @@ function citation(e,i) {
   a.target='_blank'
   a.rel='noopener noreferrer'
   box.append(a,p(e.locator),p(join(s.edition,s.credit),'meta'))
+  if(state.unit.groupLimit) box.append(p(join(new URL(s.url).hostname,
+    t('含此链接的页面须免费访问','Pages with this link must remain free to access')),'meta'))
   if(e.note || s.note) box.append(chinese(join(e.note,s.note),'note'))
   return box
 }
@@ -207,7 +213,8 @@ function render(unit) {
   $('#workspace').hidden=false
   $('#intro').hidden=false
   $('#locale').hidden=false
-  $('#local').textContent=catalog.proposal?t('拟公开候选 · 仅限本机 · 未获发布许可','Local proposal only · Release not approved'):
+  $('#local').textContent=catalog.localGroups?t('仅限本机核读 · 未获发布许可','Local review only · Release not approved'):
+    catalog.proposal?t('拟公开候选 · 仅限本机 · 未获发布许可','Local proposal only · Release not approved'):
     t('仅本机策展核读 · 草稿未获公开许可','Local review only · Unpublished drafts')
   $('#locale').textContent=t('English','中文')
   navigation(unit)
@@ -226,10 +233,13 @@ function render(unit) {
   }
   const panel=unit.reading||unit
   const claim=unit.relation||unit.usages[0]
-  article.replaceChildren(p(join(localized(unit.topic),unit.relation?t('文内对译','Translation in the text'):
-    t('文献用例','Documented usage'),date(claim),claim.date.basis),'refs'))
+  const intro=p(join(localized(unit.topic),unit.relation?t('文内对译','Translation in the text'):
+    t('文献用例','Documented usage')),'refs')
+  intro.append(Object.assign(make('span',' · '+join(date(claim),claim.date.basis)),{lang:'zh'}))
+  article.replaceChildren(intro)
   if(unit.reading) article.append(comparison(unit))
   else article.append(make('h2',names(unit)))
+  if(unit.groupLimit) article.append(Object.assign(p(unit.groupLimit[state.lang],'limit group-limit'),{lang:state.lang}))
   const refs=p(t('凭据与出处','Evidence and attribution'),'refs shortcuts')
   refs.append(...panel.citations.map((_,i)=>jump(i+1)))
   article.append(refs)
@@ -241,11 +251,19 @@ function render(unit) {
       choices.append(section)
     })
     article.append(choices)
+  } else if(unit.links?.length) {
+    const links=make('div',null,'grid pairs')
+    for(const pair of unit.links){
+      const section=detail(pair.claim)
+      section.prepend(make('h3',pair.endpoints.join(' → ')))
+      links.append(section)
+    }
+    article.append(links)
   } else if(unit.relation) article.append(detail(unit.relation))
   const endpoints=make('div',null,'grid usages')
   endpoints.append(...panel.usages.map((usage,i)=>{
     const section=detail(usage)
-    if(!unit.relation && !unit.reading && i>0) section.prepend(p(t('对读语境','Context'),'refs'))
+    if(!unit.groupLimit && !unit.relation && !unit.reading && i>0) section.prepend(p(t('对读语境','Context'),'refs'))
     return section
   }))
   if(panel.usages.length>2) endpoints.classList.add('trio')
@@ -254,7 +272,7 @@ function render(unit) {
   sources.append(...panel.citations.map(citation))
   article.append(sources,chinese(catalog.openEndLabel,'limit'))
   if(state.lang==='en') article.append(p('Later evidence unverified','meta'))
-  article.append(p(join(unit.version,unit.id,'rev '+unit.rev),'meta'))
+  if(!unit.groupLimit) article.append(p(join(unit.version,unit.id,'rev '+unit.rev),'meta'))
 }
 function fail() {
   if($('#exhibit')) $('#exhibit').hidden=true

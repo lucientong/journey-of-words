@@ -23,13 +23,19 @@ document.addEventListener('exhibit-selection',({detail:{hits,unit,names,link,lan
   $('read').hidden=!hits.length
   periods.setAttribute('aria-label',$('series').textContent)
   periods.replaceChildren()
+  $('marginalia')?.remove()
+  const notes=document.createElement('nav')
+  notes.id='marginalia'
+  notes.setAttribute('aria-label',t('无确年与时间上界','Undated readings and upper bounds'))
   if(!hits.length)periods.append(make('p',t('本题暂无匹配记录','No matches in this topic')))
   for(const key of new Set(hits.map(u=>u.moment))){
     const rows=hits.filter(u=>u.moment===key)
     const row=document.createElement('section')
     const first=rows[0].relation||rows[0].usages[0]
-    row.append(make('h3',key==='undated'?t('无年材料','Undated'):
-      key==='bounds'?t('时间范围','Date bounds'):first.date.label))
+    const heading=make('h3',key==='undated'?t('无年材料','Undated'):
+      key==='upper'?t('时间上界','Upper bound'):key==='bounds'?t('时间范围','Date bounds'):first.date.label)
+    if(typeof key==='number')heading.lang='zh'
+    row.append(heading)
     const group=document.createElement('div')
     for(const u of rows){
       const a=document.createElement('a')
@@ -37,7 +43,9 @@ document.addEventListener('exhibit-selection',({detail:{hits,unit,names,link,lan
       const main=u.usages[0],pair=u.relation
       a.append(make('b',names(u)),
         make('small',pair?t('文内对译','Translation in text'):main.form.language),
-        make('span',pair?pair.date.label:main.sense.community+' · '+main.date.basis))
+        Object.assign(make('span',pair?pair.date.label:main.sense.community+' · '+main.date.basis),{lang:'zh'}))
+      if(u.groupLimit&&!pair&&rows.some(v=>v!==u&&names(v)===names(u)))
+        a.append(make('small',u.citations[main.refs[0]-1].locator))
       if(u===unit)a.setAttribute('aria-current','true')
       a.onclick=e=>{
         if(e.metaKey||e.shiftKey||e.altKey||e.ctrlKey||e.button!==0)return
@@ -47,6 +55,8 @@ document.addEventListener('exhibit-selection',({detail:{hits,unit,names,link,lan
       group.append(a)
     }
     row.append(group)
-    periods.append(row)
+    if(unit.groupLimit && (key==='undated'||key==='upper')) notes.append(row)
+    else periods.append(row)
   }
+  if(notes.childElementCount) periods.after(notes)
 })

@@ -39,3 +39,23 @@ still require an explicit click and an internet connection.
 Use `shasum -a 256 -c SHA256SUMS` inside that directory to check the three
 files. Rebuilding identical inputs produces identical files in a new
 directory. Keep this review copy local. It contains restricted material.
+
+## Separate local group review
+
+An explicitly paired local review can add independent topics to the offline
+file only. Both configuration digests must come from a trusted review.
+The additional ignored .local/groups.json names its root, manifest,
+manifestHash, mapping, prior, priorReport, selected groups and firstReview
+digest. The latter binds this inspection to a particular first selection.
+
+```sh
+node scripts/exhibit/offline.js "$CONFIG_SHA256" --local-groups "$GROUPS_SHA256"
+```
+
+The two input contracts are validated separately. Only their projected
+readings share a file. Each fragment retains its own review, version, package
+digest and record revision. Group membership is atomic, including when
+filters match only one relation or date. Open bounds and undated notes are
+separate from edition dates. A shared citation does not imply multiple
+independent sources. Keep all link credits and free-access conditions.
+The option grants no right to publish the output or redistribute sources.
