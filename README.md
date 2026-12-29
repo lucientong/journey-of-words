@@ -41,3 +41,17 @@ npm run check
 - [Map data and regeneration instructions](assets/NOTICE.txt) cover the public-domain Natural Earth land layer. Modern shorelines are for orientation only.
 
 Code is provided under the [MIT license](LICENSE).
+
+## Historical intake preflight
+
+This branch has **no approved historical packages**. The browser and the static build still accept only the named synthetic exhibit. Real research files are never discovered by scanning directories. Historical test cases are constructed in memory from invented records. They are never written to the site.
+
+[Review preflight](scripts/review.js) checks a proposed, separately prepared bundle. It cannot promote records or grant permissions.
+
+1. `reviewPlan(data, roots)` validates all records and follows explicit evidence, counterevidence, alternative readings, grouped branches, anchors, earlier loans and source references. Roots are attestation, evidence, relation or continuity IDs from one concept. The plan lists record revisions, dependency fingerprints and excluded IDs. It does not output exhibit text.
+2. `checkManifest(data, manifest)` matches schema and dataset version, mode, package digest and sorted roots. There must be exactly one approval per reachable ID. Each binds ID, rev, dependencies, scope (`display`, `excerpt` or `link_only`), reviewer, calendar date and an approved decision. Fingerprints use SHA-256 of UTF-8 JSON.stringify output with dependencies sorted by ID. Changing a shared source invalidates its dependents. Object key order matters. Treat any mismatch as requiring recheck.
+3. `preflightHistorical` additionally requires a separately reviewed manifest digest in the code-owned allowlist. It is empty. A digest checks identity only. The independent reviewer must still verify attribution, rights, interpretation and whether the evidence actually supports the claim. There is no publishing command.
+
+The review field describes workflow. Draft or rejected records block the proposed package. Reviewed records still require approval. The status field describes the claim. Contested claims require dissent or reciprocal supported alternatives. Unknown is reserved for bounded evidence gaps as a claim status. A missing or uncertain date is not itself a statement about continuity. Negative evidence alone cannot establish a documented break.
+
+The evidence index works independently of the globe. A standalone evidence record uses its stable ID as `sel`. **Locate evidence** adds the evidence ID as `e` and its source ID as `src` to the owning selection. A mismatched owner, source, version or duplicate parameter clears the display. Missing translations are marked. Only reviewed HTTPS links to public-style DNS names are eligible for display. No remote document is fetched by the app, and the URL check does not validate a site's availability, ownership or redirects.

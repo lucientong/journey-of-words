@@ -1,4 +1,4 @@
-import { timeState } from './model.js'
+import { timeState, sourceURL } from './model.js'
 
 export function el(tag,text,cls) {
   const element=document.createElement(tag)
@@ -7,16 +7,20 @@ export function el(tag,text,cls) {
   return element
 }
 
-export function card(root,item,{by,data,t,label,choose,color,start,end,visible,filter},compact=false) {
+export function card(root,item,{by,data,t,label,choose,color,start,end,visible,filter,evidenceId,showEvidence,locale},compact=false) {
   root.replaceChildren()
   if (!item) return
   const status={
-    attested:t('已证用例','Attested'), documented:t('有据','Documented'),
+    attested:t('模拟用例','Demo example'), documented:t('模拟论证','Demo argument'),
     hypothesis:t('假说','Hypothesis'), contested:t('有争议','Contested'),
     unknown:t('未知','Unknown'),context:t('仅背景','Context only')
   }
   const kind={
     semantic_borrowing:t('语义借入','Semantic borrowing'), semantic_extension:t('义项引申','Extension'),
+    translation:t('对译选择','Translation pairing'),lexical_borrowing:t('词形借入','Lexical borrowing'),
+    reborrowing:t('再次借入','Reborrowing'),split:t('分化','Split'),merge:t('汇合','Merge'),
+    passage:t('原文','Passage'),argument:t('论证','Argument'),negative:t('负证据','Negative evidence'),
+    documented_break:t('明确中断','Documented break'),revival:t('复兴','Revival'),
     calque:t('借译','Calque'),continued_use:t('持续使用','Continued use'),evidence_gap:t('证据空白','Gap')
   }
   const add=(tag,text,cls)=>root.appendChild(el(tag,text,cls))
@@ -27,7 +31,7 @@ export function card(root,item,{by,data,t,label,choose,color,start,end,visible,f
   const form=by.get(item.formId), sense=by.get(item.senseId)
   const place=item.place
   const title=item.kind ? kind[item.kind] || status[item.kind] || item.kind : form.text
-  const state=status[item.status || item.kind]
+  const state=item.kind==='context'?null:status[item.status]
   const when=item.date?.label
   add('div',[when,place?.label,state].filter(Boolean).join('   ·   '),'stamp')
   const name=add('h3',title)
@@ -48,7 +52,9 @@ export function card(root,item,{by,data,t,label,choose,color,start,end,visible,f
     else if (item.date.lo===null || item.date.hi===null) add('p',t('开放区间','Open date interval'),'stamp')
     else if (state==='possible') add('p',t('仅部分落入当前范围','Only partly in range'),'stamp')
   }
-  if (item.id==='a.6') add('p',t('再次见到，期间未明。','Observed again. The intervening period is uncertain.'))
+  if (data.continuities.some(c=>c.kind==='evidence_gap' && c.anchors.includes(item.id) &&
+      c.date.hi!=null && item.date?.lo!=null && c.date.hi<item.date.lo))
+    add('p',t('再次见到，期间未明。','Observed again. The intervening period is uncertain.'))
   if (item.from) {
     const from=by.get(item.from), to=by.get(item.to)
     for (const x of [from,to]) link(x.id,x.date.label+' · '+by.get(x.formId).text+' · '+label(by.get(x.senseId).definition))
@@ -64,23 +70,34 @@ export function card(root,item,{by,data,t,label,choose,color,start,end,visible,f
       const quote=add('blockquote',e.original)
       quote.dir='auto'
       quote.lang=e.language
-      if (e.translation) {
+      if (e.translation?.[locale]) {
         add('h4',t('译文','Translation')+' · '+e.translator)
-        add('p',label(e.translation))
+        const translation=add('p',e.translation[locale])
+        translation.lang=locale
+        translation.dir='auto'
       } else add('p',t('暂无译文','Translation unavailable'))
     } else add('h4',caption || t('凭据','Evidence'))
     if (!compact) add('p',e.note)
+    if (source.rights==='link_only') add('p',t('仅列出处，不展示摘录','Reference only. No excerpt.'))
+    if (!compact) {
+      const btn=add('button',t('定位凭据','Locate evidence')+' · '+e.id,'locate')
+      btn.onclick=()=>showEvidence(e.id,source.id)
+    }
     const details=add('details')
-    details.append(el('summary',source.title+' · '+e.locator),el('p',[source.edition,source.provenance,source.credit,source.rights,e.id,'rev '+e.rev].join(' · ')))
-    if (source.url) {
+    details.dataset.evidence=e.id
+    details.open=!compact && evidenceId===e.id
+    details.append(el('summary',source.title+' · '+e.locator),
+      el('p',[source.edition,source.provenance,source.credit,source.rights,source.id,'rev '+source.rev,e.id,'rev '+e.rev].join(' · ')))
+    const url=sourceURL(source.url)
+    if (url) {
       const a=el('a',t('打开来源（新窗口）','Source (new window)'))
       a.target='_blank'
       a.rel='noopener noreferrer'
-      a.href=source.url
+      a.href=url
       details.append(a)
     }
   }
-  if (item.kind==='context') evidence(item)
+  if (item.sourceId) evidence(item)
   for (const id of item.support || []) evidence(by.get(id))
   if (item.rationale) {
     add('h4',t('解读','Interpretation'))

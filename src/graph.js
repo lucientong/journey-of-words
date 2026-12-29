@@ -4,17 +4,24 @@ export function graph(root, {data,by,visible,active,start,end,hyp,color,choose,t
   const view = document.createElement('div')
   view.className = 'plot'
   const nodes = [...visible.values()].filter(a => bounded(a.date))
-  const lanes = [...new Set(data.attestations.map(a => a.senseId))]
-    .filter(id => nodes.some(a => a.senseId === id))
+  const first=new Map()
+  for (const a of nodes) if (!first.has(a.senseId)) first.set(a.senseId,a)
+  const lanes = [...new Set(data.attestations.map(a => a.senseId))].filter(id=>first.has(id))
+  const rows = new Map(lanes.map((id,i)=>[id,i]))
   const narrow=root.clientWidth<650
   const offset=narrow?110:154, rowHeight=52
-  const width=Math.max(narrow?600:650,root.clientWidth)
+  // Leave a relation target between successive visits to the same lane.
+  // The list remains the complete alternative for coincident records.
+  const counts=new Map()
+  for (const a of nodes) counts.set(a.senseId,(counts.get(a.senseId)??0)+1)
+  const denseWidth=Math.min(8000,offset+32+Math.max(...counts.values(),0)*104)
+  const width=Math.max(narrow?600:650,root.clientWidth,denseWidth)
   const height = lanes.length*rowHeight + 38
   view.style.width=width+'px'
   view.style.height=height+'px'
   const x = year => offset + (width-offset-32)*(yearIndex(year)-yearIndex(start))/
     Math.max(1,yearIndex(data.last)-yearIndex(start))
-  const y = id => lanes.indexOf(id)*rowHeight+58
+  const y = id => rows.get(id)*rowHeight+58
   function put(el,left,top) {
     el.style.left = left+'px'
     el.style.top = top+'px'
@@ -43,15 +50,17 @@ export function graph(root, {data,by,visible,active,start,end,hyp,color,choose,t
   const cursor=put(document.createElement('span'),x(end),26)
   cursor.className='cursor'
   for (const id of lanes) {
-    const a=nodes.find(a=>a.senseId===id)
+    const a=first.get(id)
     const el=put(document.createElement('div'),0,y(id))
     el.className='lane'
     el.style.color=color(a)
+    el.title=label(by.get(id).definition)
     el.textContent = by.get(a.formId).language+(narrow?'\n':'  ·  ')+label(by.get(id).definition)
     if (narrow) el.classList.add('compact')
   }
   for (const c of data.continuities) {
-    if (!bounded(c.date) || c.date.hi>end || c.date.lo<start || !c.anchors.every(id=>visible.has(id))) continue
+    if (!bounded(c.date) || c.date.hi>end || c.date.lo<start ||
+        !c.anchors.every(id=>visible.has(id) && visible.get(id).date.hi<=end)) continue
     if (c.kind==='continued_use' && c.status==='documented') {
       // The endpoint buttons own the first and last 22px of the span.
       const left=x(c.date.lo), right=x(c.date.hi)

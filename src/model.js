@@ -1,12 +1,30 @@
 export const tables = ['concepts','forms','senses','sources','evidence','attestations','relations','continuities']
 export const indexOf = data => new Map(tables.flatMap(key => data[key].map(item => [item.id,item])))
-export const bounded = date => date.lo !== null && date.hi !== null
+export const bounded = date => date?.lo != null && date.hi != null
 export const point = p => p?.precision === 'point' && ['use','publication'].includes(p.role)
 export const yearIndex = y => y < 0 ? y + 1 : y
 export const feasible = (a,r,b) =>
   Math.max(a.lo ?? -Infinity,r.lo ?? -Infinity) <= Math.min(b.hi ?? Infinity,r.hi ?? Infinity)
 
-export function timeState({lo,hi}, start, end) {
+// Only HTTPS document links. Require a DNS name and the default port. The
+// separately reviewed source record pins the full URL including its locator.
+export function sourceURL(value) {
+  if (typeof value!=='string' || !/^https:\/\/[a-z0-9.-]+(?=[/?#]|$)/i.test(value) ||
+      /[\s\\\u0000-\u001f\u007f]/u.test(value)) return null
+  try {
+    const url=new URL(value)
+    const host=url.hostname
+    if (url.protocol!=='https:' || url.username || url.password || url.port ||
+        host.length>253 || !/\.[a-z]{2,63}$/.test(host) ||
+        /\.(local|localhost|internal|home|lan)$/.test(host) ||
+        !host.split('.').every(s=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(s))) return null
+    return url.href
+  } catch { return null }
+}
+
+export function timeState(date, start, end) {
+  if (!date) return 'unknown'
+  const {lo,hi}=date
   if (lo === null && hi === null) return 'unknown'
   if (lo > end && lo !== null || hi < start && hi !== null) return 'outside'
   if (lo === null || hi === null || lo < start || hi > end) return 'possible'

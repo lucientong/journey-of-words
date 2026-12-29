@@ -1,11 +1,17 @@
 import Ajv from 'ajv'
 import { readFileSync } from 'node:fs'
-import { tables, indexOf, feasible } from '../src/model.js'
+import { tables, indexOf, feasible, sourceURL } from '../src/model.js'
 
 const schema = JSON.parse(readFileSync(new URL('../schema/exhibit.json',import.meta.url)))
 const structure = new Ajv({allErrors:true}).compile(schema)
 
 export function validate(data) {
+  if (data?.mode !== 'synthetic') throw Error(data?.datasetVersion+' / mode / Historical import disabled')
+  return validateRecords(data)
+}
+
+// Structural and cross-record checks alone never authorize an export.
+export function validateRecords(data) {
   function fail(item,field,reason) {
     throw Error([data?.datasetVersion,item?.id,field,reason].join(' / '))
   }
@@ -14,9 +20,8 @@ export function validate(data) {
     const [,key,i] = e.instancePath.split('/')
     fail(data?.[key]?.[i],e.instancePath, e.message + ' ' + JSON.stringify(e.params))
   }
-  // No historical publication without a separate, version-bound review manifest.
-  if (data.mode !== 'synthetic') fail(null,'mode','Historical import disabled')
   const by = indexOf(data)
+  const seen = new Set()
   function refs(item,field) {
     return [item[field]].flat().map(id => {
       if (id === item.id || !by.has(id)) fail(item,field,'missing or self reference ' + id)
@@ -24,7 +29,8 @@ export function validate(data) {
     })
   }
   for (const item of tables.flatMap(k => data[k])) {
-    if (by.get(item.id) !== item) fail(item,'id','duplicate')
+    if (seen.has(item.id)) fail(item,'id','duplicate')
+    seen.add(item.id)
     if (item.review !== 'reviewed') fail(item,'review','not reviewed')
     const d = item.date
     if (d && (d.lo !== null && d.hi !== null && d.lo > d.hi ||
@@ -38,10 +44,7 @@ export function validate(data) {
   }
   for (const source of data.sources) {
     if (source.rights === 'uncleared') fail(source,'rights','uncleared')
-    if (source.url) {
-      const url = URL.parse(source.url)
-      if (!url || url.username || url.password || url.protocol !== 'https:') fail(source,'url','unsafe')
-    }
+    if (source.url && !sourceURL(source.url)) fail(source,'url','unsafe')
   }
   for (const e of data.evidence) {
     const [source] = refs(e,'sourceId')
@@ -91,6 +94,13 @@ export function validate(data) {
       if (x.anchors) {
         const anchors = refs(x,'anchors')
         if (anchors.some(a => a.formId !== form.id || a.senseId !== sense.id)) fail(x,'anchors','mismatch')
+        if (x.status==='documented' && anchors.some(a=>a.status!=='attested'))
+          fail(x,'anchors','unconfirmed anchor')
+        if (x.kind==='continued_use' && x.status==='documented' && data.continuities.some(y=>
+          y.kind==='documented_break' && y.status==='documented' && y.formId===x.formId &&
+          y.senseId===x.senseId && y.scope===x.scope &&
+          Math.max(x.date.lo??-Infinity,y.date.lo??-Infinity)<=Math.min(x.date.hi??Infinity,y.date.hi??Infinity)))
+          fail(x,'scope','contradictory continuity')
         if (x.kind === 'revival' && !anchors.some(a => anchors.some(b => a.date.hi !== null &&
             b.date.lo !== null && a.date.hi < b.date.lo))) fail(x,'anchors','missing early and late examples')
       } else if (!support.some(e => e.kind === 'passage' && e.language === form.language)) {

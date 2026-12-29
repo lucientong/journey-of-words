@@ -3,6 +3,8 @@ import { test, before, after } from 'node:test'
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { serve } from '../scripts/serve.js'
+import { blank, sparse, scale } from './samples.js'
+import { validate } from '../scripts/validate.js'
 
 let server, browser, url
 before(async()=>{
@@ -360,4 +362,161 @@ test('F4 pinned evidence states across filtering, dates, reload and language',as
     assert.match(await page.innerText('#compare'),expected)
     await page.click('#list')
   }
+})
+
+async function samplePage(t,fixture,width=1440) {
+  const page=await open(t,width,900)
+  const json=validate(fixture)
+  await page.route('**/atlas.json',route=>route.fulfill({json}))
+  await page.goto(url)
+  await page.waitForSelector('#card h3')
+  return page
+}
+
+for (const width of [390,1440]) test('undated background, no dates, no map points '+width,async t=>{
+  const p=await samplePage(t,blank(),width)
+  assert.equal(await p.locator('.node,.pin,.arcs path').count(),0)
+  assert.equal(await p.locator('#play').isDisabled(),true)
+  assert.match(await p.innerText('#notice'),/仅收录背景/)
+  assert.doesNotMatch(await p.innerText('body'),/undefined|NaN|Infinity/)
+  await p.click('#lang')
+  assert.match(await p.innerText('#notice'),/Context only/)
+  assert.match(await p.innerText('#card'),/Context only/)
+  assert.equal(new URLSearchParams(new URL(p.url()).hash.slice(1)).has('t'),false)
+  await p.reload()
+  await p.waitForSelector('#card h3')
+  assert.match(await p.innerText('#card'),/e.ctx/)
+  await p.click('#clear')
+  assert.match(await p.innerText('#card'),/e.ctx/)
+})
+
+test('source and evidence fragments survive locale, filtering and reload',async t=>{
+  const p=await samplePage(t,sparse())
+  assert.equal(await p.locator('.pin,.edge,.arcs path').count(),0)
+  assert.equal(await p.locator('#time').isDisabled(),true)
+  await p.click('#card .locate')
+  const hash=new URLSearchParams(new URL(p.url()).hash.slice(1))
+  assert.equal(hash.get('sel'),'a.1')
+  assert.equal(hash.get('e'),'e.1')
+  assert.equal(hash.get('src'),'d.demo')
+  const a=p.locator('#card details[open] a')
+  assert.equal(await a.getAttribute('rel'),'noopener noreferrer')
+  assert.equal(await a.getAttribute('target'),'_blank')
+  assert.equal(await a.getAttribute('href'),'https://archive.example.org/record#page-2')
+  await p.click('#lang')
+  assert.match(await p.innerText('#card'),/Translation unavailable/)
+  assert.doesNotMatch(await p.innerText('#card'),/虚构译文/)
+  await p.reload()
+  await p.waitForSelector('#card details[open]')
+  assert.match(await p.innerText('#card details[open]'),/d.demo/)
+  await p.fill('#search','e.ctx')
+  await p.click('#evidence-count')
+  assert.equal(await p.locator('#evidence-list button').count(),1)
+  await p.click('#evidence-list button')
+  assert.match(await p.innerText('#card'),/Context only/)
+  await p.reload()
+  await p.waitForSelector('#card h3')
+  assert.match(await p.innerText('#card'),/e.ctx/)
+})
+
+test('reject unrelated evidence, wrong source, duplicate ID or year zero in links',async t=>{
+  const p=await samplePage(t,sparse())
+  let n=0
+  for(const suffix of ['sel=a.1&e=e.ctx&src=d.demo','sel=a.1&e=e.1&src=d.wrong',
+    'sel=a.1&sel=e.ctx','sel=a.1&t=0','e=e.1&src=d.demo']){
+    await p.goto(url+'?case='+n+++'#v=synthetic-atlas-01&c=c.t&'+suffix)
+    await p.waitForSelector('#notice')
+    assert.equal(await p.innerText('#card'),'')
+  }
+})
+
+test('unmapped and single-sided dates do not create geometry or year zero',async t=>{
+  const d=sparse()
+  const a=d.attestations[0]
+  a.date={...a.date,lo:-1,hi:-1,label:'−1'}
+  a.place={label:'Synthetic area',lat:null,lon:null,precision:'region',role:'use',note:'Synthetic'}
+  d.attestations.push({...a,id:'a.later',date:{...a.date,lo:1,hi:1,label:'1'}})
+  const p=await samplePage(t,d)
+  await p.locator('#time').press('Home')
+  assert.equal(await p.innerText('#year'),'-1')
+  await p.locator('#time').press('ArrowRight')
+  assert.equal(await p.innerText('#year'),'1')
+  assert.equal(await p.locator('.pin,.arcs path').count(),0)
+})
+
+test('link-only reference never renders a quotation',async t=>{
+  const d=sparse()
+  d.sources[0].rights='link_only'
+  for(const e of d.evidence) e.original=e.translation=e.translator=null
+  const p=await samplePage(t,d)
+  assert.equal(await p.locator('#card blockquote').count(),0)
+  assert.match(await p.innerText('#card'),/仅列出处/)
+  await p.click('#card .locate')
+  assert.match(await p.innerText('#card details[open]'),/link_only/)
+})
+
+test('synthetic scale, 300 records, 30 lanes, 150 graph-only translations',async t=>{
+  const p=await samplePage(t,scale())
+  assert.equal(await p.locator('.node').count(),300)
+  assert.equal(await p.locator('.lane').count(),30)
+  assert.equal(await p.locator('.edge').count(),150)
+  assert.equal(await p.locator('.arcs path').count(),0)
+  const p95=await p.evaluate(async()=>{
+    const elapsed=[]
+    const frame=()=>new Promise(requestAnimationFrame)
+    for(let i=0;i<30;i++){
+      await frame()
+      const start=performance.now()
+      const node=document.querySelectorAll('.node')[i*10]
+      node.click()
+      await frame()
+      await frame()
+      if (!document.querySelector('#card').textContent.includes(' · '+node.dataset.id+' · ')) throw Error('Stale selection')
+      elapsed.push(performance.now()-start)
+    }
+    return elapsed.sort((a,b)=>a-b)[28]
+  })
+  console.log('Selection to two animation frames, p95 (ms)',Math.round(p95))
+  await p.fill('#search','Synthetic 299')
+  assert.equal(await p.locator('.node').count(),1)
+  assert.equal(await p.locator('.edge').count(),0)
+  await p.click('#clear')
+  assert.equal(await p.locator('.node').count(),300)
+})
+
+test('runtime refuses a historical mock, draft, missing source and unsafe link before rendering',async t=>{
+  for(const mutate of [
+    d=>d.mode='historical',
+    d=>d.sources[0].review='draft',
+    d=>d.sources[0].url='javascript:alert(1)',
+    d=>d.evidence[0].sourceId='d.unknown',
+    d=>d.sources[0].rights='link_only'
+  ]){
+    const json=sparse()
+    mutate(json)
+    const page=await browser.newPage()
+    t.after(()=>page.close())
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    await page.route('**/atlas.json',route=>route.fulfill({json}))
+    await page.goto(url)
+    await page.getByText(/Load failed/).waitFor({timeout:3000})
+    assert.equal(await page.locator('main').isVisible(),false)
+    assert.equal(await page.locator('#card a, #card blockquote, .node, .pin').count(),0)
+    assert.deepEqual(errors,[])
+  }
+})
+
+test('relation evidence keeps counterarguments even when the hypothesis layer is off',async t=>{
+  const p=await open(t,1440,900)
+  await p.goto(url)
+  await p.click('.node[data-id="a.7"]')
+  await p.click('#card .related')
+  await p.locator('#card .locate').last().click()
+  assert.match(p.url(),/sel=r.3/)
+  assert.match(p.url(),/e=e.other/)
+  await p.reload()
+  await p.waitForSelector('#card details[open]')
+  assert.match(await p.innerText('#card'),/独立命名/)
+  assert.equal(await p.locator('.edge[data-id="r.3"]').count(),0)
 })

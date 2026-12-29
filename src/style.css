@@ -69,8 +69,8 @@ input[type=checkbox]{accent-color:var(--gold);height:18px;width:18px}
 .tick::after,.cursor{content:"";position:absolute;bottom:0;width:1px;background:#8f9eb621}
 .tick::after{top:26px;left:50%}
 .cursor{background:#e4b87866}
-.lane{transform:translateY(-50%);padding-left:18px;background:#101827}
-.lane.compact{white-space:pre;padding-left:8px;line-height:1.3}
+.lane{max-width:130px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;transform:translateY(-50%);padding-left:18px;background:#101827}
+.lane.compact{max-width:88px;white-space:pre;padding-left:8px;line-height:1.3}
 .node{font-size:21px;color:var(--tone);z-index:2;text-shadow:0 0 6px #080d18,0 0 6px #080d18}
 .node::after{content:"";position:absolute;width:var(--range);height:14px;left:50%;background:var(--tone);opacity:.35;border-radius:2px}
 .node[aria-pressed=true]::before{content:"";position:absolute;width:31px;height:31px;border-radius:100%;box-shadow:0 0 0 1px var(--gold),0 0 0 4px #e4b87833}
@@ -81,7 +81,11 @@ input[type=checkbox]{accent-color:var(--gold);height:18px;width:18px}
 .edge.dashed::before{border-style:dashed}
 .dashed{stroke-dasharray:5 5;border-style:dashed}
 #legend{padding:14px 20px}
-#records{padding:8px 16px}
+#records,#evidence-index,#graph>p{padding:8px 16px}
+#evidence-index{border-top:1px solid var(--line);overflow-wrap:anywhere}
+#evidence-list{max-height:22rem;overflow:auto}
+#evidence-list .row{color:var(--ink)}
+#card details[open]{border-inline-start:2px solid var(--gold);padding-left:12px}
 .atlas:not([data-view=list]) #records,.atlas[data-view=list] #graph,.atlas[data-view=list] #legend{display:none}
 aside{padding:16px 22px 22px;overflow-wrap:anywhere}
 aside>.bar{border-bottom:1px solid var(--line);padding-bottom:12px;gap:8px}
