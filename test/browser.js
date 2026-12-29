@@ -520,3 +520,18 @@ test('relation evidence keeps counterarguments even when the hypothesis layer is
   assert.match(await p.innerText('#card'),/独立命名/)
   assert.equal(await p.locator('.edge[data-id="r.3"]').count(),0)
 })
+
+test('one or two independent synthetic places never imply a geographic route',async t=>{
+  for(const count of [1,2]) {
+    const d=sparse()
+    const first=d.attestations[0]
+    first.place={role:'publication',label:'P1',note:'Test',precision:'point',lat:25,lon:20}
+    if(count===2) d.attestations.push({...first,id:'a.2',place:{...first.place,label:'P2',lon:50}})
+    const page=await samplePage(t,d)
+    assert.equal(await page.locator('.pin.publication').count(),count)
+    await page.locator('.pin.publication').last().click()
+    assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('sel'),'a.'+count)
+    assert.match(await page.innerText('#card'),/出版地/)
+    assert.equal(await page.locator('.edge,.arcs path').count(),0)
+  }
+})

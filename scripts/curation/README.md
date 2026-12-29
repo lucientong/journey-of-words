@@ -30,3 +30,15 @@ its entire approved context. Source links leave the reader only on explicit
 navigation. No draft, projection or screenshot belongs in Git or `dist`.
 Keep local checks and captures under the ignored `.local/` directory.
 Do not forward the port, serve the workspace, or share private review links.
+
+An optional pinned `comparisons` list can put two document translations
+side by side. Each entry binds one package `version` to two `choices`. Each
+choice supplies a relation `id` and its directly supporting evidence `anchor`.
+Both anchors must be mandatory context for both relations, with a common
+source, starting usage and document year. This setting cannot add records
+to the approved set. It creates no graph edge.
+
+Document dates are ordered before projection. Uncertain bounds and undated
+material have separate controls. Only the supplied date labels appear.
+The reader has no geographic layer or coordinates. Synthetic point and route
+checks run separately against the atlas.

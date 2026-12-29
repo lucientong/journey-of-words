@@ -65,3 +65,49 @@ test('even re-pinned invalid inputs cannot omit context or widen permitted field
     assert.throws(()=>loadCatalog(...x.lock()),/Local review refused/,String(change))
   }
 })
+
+test('comparison config cannot manufacture a second approved relation',t=>{
+  const {config,lock}=sample(t)
+  config.comparisons=[{version:'test-local',choices:[{id:'r.1',anchor:'e.3'},{id:'r.1',anchor:'e.2'}]}]
+  assert.throws(()=>loadCatalog(...lock()),/Invalid comparison/)
+})
+
+test('two explicit readings retain every citation and reject broken context',async()=>{
+  const {arrange}=await import('../scripts/curation/readings.js')
+  function inputs(){
+    const version='mock',topic={zh:'甲',en:'Test'}
+    const list=[],details=new Map()
+    const choices=[{id:'r.1',anchor:'e.4'},{id:'r.2',anchor:'e.5'}]
+    const together=choices.map(c=>c.anchor)
+    for(let i=1;i<=5;i++){
+      const pair=i>3
+      const evidence=pair?together:['e.'+i]
+      const item={version,digest:'test',topic,id:pair?'r.'+(i-3):'a.'+i,focus:true,
+        usages:[{limit:'usage',refs:[1]}],
+        citations:evidence.map(key=>({locator:key,source:{url:'https://source.example/'}}))}
+      if(pair)item.relation={refs:[1,2],limit:'relation'}
+      list.push(item)
+      details.set(item,{date:{lo:100,hi:100},evidence,from:'a.1',to:'a.'+(i-2),together,support:['e.'+i]})
+    }
+    return [list,details,[{version,choices}]]
+  }
+  const units=arrange(...inputs())
+  for(const u of units) {
+    assert.equal(u.reading.usages.length,3)
+    assert.equal(u.reading.citations.length,5)
+    for(const c of u.reading.choices)assert.equal(u.reading.citations[c.anchor-1].locator,c.id==='r.1'?'e.4':'e.5')
+  }
+  for(const change of [
+    (list,meta)=>meta.get(list[3]).together=[],
+    (list,meta)=>meta.get(list[3]).support=[],
+    (list,meta)=>meta.get(list[2]).date.lo=null,
+    list=>list[2].digest='other',
+    list=>list[1].usages[0].limit='',
+    list=>list[4].relation.refs=[0],
+    list=>list.splice(0,1)
+  ]) {
+    const args=inputs()
+    change(...args)
+    assert.throws(()=>arrange(...args),/Invalid comparison/)
+  }
+})

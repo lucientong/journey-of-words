@@ -1,4 +1,5 @@
 // Local, read-only inspection. No production importer or review-state conversion.
+import { arrange } from './readings.js'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -42,7 +43,7 @@ function policyOf(m) {
 }
 
 // A package-local graph. Even identical IDs in two editions never share a grant.
-function project(pkg, data, focus, m) {
+function project(pkg, data, focus, m, details) {
   check(structure(data) && data.mode===m.policy.mode && data.schemaVersion===m.policy.schemaVersion &&
     pkg.datasetVersion===data.datasetVersion && pkg.reviewer===m.reviewer &&
     pkg.reviewDate===m.reviewDate,'package')
@@ -188,9 +189,12 @@ function project(pkg, data, focus, m) {
         refs:refs(row)}
     })
     const citations=evidence.map(e=>({...e.view,source:approved(e.item.sourceId).view}))
-    return {id,rev:x.rev,version:data.datasetVersion,digest:pkg.sha256,focus:focus.includes(id),
+    const unit={id,rev:x.rev,version:data.datasetVersion,digest:pkg.sha256,focus:focus.includes(id),
       topic:concepts[0].view.labels,usages,citations,
       relation:relation?{...root.view,refs:refs(root)}:undefined}
+    details.set(unit,{date:x.date,evidence:evidence.map(e=>e.item.id),together,
+      from:x.from,to:x.to,support:x.support})
+    return unit
   })
   for(const g of allowed) {
     const {required}=approved(g.id)
@@ -209,8 +213,10 @@ export function loadCatalog(configPath,pin) {
   for(const [path,sha] of Object.entries(m.reviewInputs)) read(join(cfg.inputs,path),sha)
   const versions=m.packages.map(p=>p.datasetVersion)
   check(versions.length && same(versions,Object.keys(cfg.focus)),'versions')
+  const details=new Map()
   const units=m.packages.flatMap(pkg=>project(pkg,JSON.parse(read(pkg.path,pkg.sha256)),
-    cfg.focus[pkg.datasetVersion],m))
+    cfg.focus[pkg.datasetVersion],m,details))
+  arrange(units,details,cfg.comparisons)
   check(units.some(u=>u.focus),'empty selection')
   return {review:cfg.manifestHash,openEndLabel:policy.openEndLabel,units}
 }
