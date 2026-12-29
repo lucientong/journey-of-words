@@ -67,3 +67,20 @@ test('re-pinning cannot elevate a draft or mix supplement, local-only and propos
     assert.throws(()=>buildPreview(...s.lock()),/Preview refused/,String(change))
   }
 })
+
+test('offline snapshot preserves context without converting it into an endpoint',async t=>{
+  const {contextSample}=await import('./exhibit-sample.js')
+  const {offline}=await import('../scripts/exhibit/offline.js')
+  const s=contextSample(t)
+  s.data.forms[0].text='</script><script>alert(1)</script>'
+  const args=s.lock()
+  const pair=JSON.parse(buildPreview(...args).get('/catalog.json')[1]).units.find(u=>u.relation)
+  assert.deepEqual(pair.endpoints,s.data.forms.slice(0,2).map(f=>f.text))
+  assert.equal(pair.usages[2].form.text,'Context')
+  const files=offline(...args)
+  assert.deepEqual(files,offline(...args))
+  assert.deepEqual([...files.keys()],['index.html','NOTICE.txt','LICENSE'])
+  assert.ok(!files.get('index.html').includes(s.data.forms[0].text))
+  s.row('r.1').to='a.3'
+  assert.throws(()=>offline(...s.lock()),/pair/)
+})

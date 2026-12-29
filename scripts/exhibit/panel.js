@@ -11,7 +11,7 @@ function read(){
   article.scrollIntoView({block:'start'})
 }
 $('read').onclick=read
-document.addEventListener('exhibit-selection',({detail:{hits,unit,link,lang}})=>{
+document.addEventListener('exhibit-selection',({detail:{hits,unit,names,link,lang}})=>{
   $('exhibit').hidden=false
   const t=(zh,en)=>lang==='zh'?zh:en
   $('series').textContent=t('文献时点与词义','Meanings in dated texts')
@@ -35,7 +35,7 @@ document.addEventListener('exhibit-selection',({detail:{hits,unit,link,lang}})=>
       const a=document.createElement('a')
       a.href=link(u)
       const main=u.usages[0],pair=u.relation
-      a.append(make('b',pair?main.form.text+' → '+u.usages[1].form.text:main.form.text),
+      a.append(make('b',names(u)),
         make('small',pair?t('文内对译','Translation in text'):main.form.language),
         make('span',pair?pair.date.label:main.sense.community+' · '+main.date.basis))
       if(u===unit)a.setAttribute('aria-current','true')

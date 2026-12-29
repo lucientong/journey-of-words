@@ -26,3 +26,16 @@ configuration and review digest. No input grants release permission. Check
 destination links and site terms separately before any future publication.
 Do not expose the port or archive this snapshot. Run npm run check to
 exercise the synthetic contract without any private files.
+
+## Offline inspection
+
+Run `node scripts/exhibit/offline.js "$CONFIG_SHA256"` with the same trusted
+inputs. Validation finishes before a new private directory under .local is
+created. Open its index.html directly from disk. No service is needed.
+The document embeds the first-party modules, reference silhouette and
+projected JSON, with a policy blocking network fetches. Bibliographic links
+still require an explicit click and an internet connection.
+
+Use `shasum -a 256 -c SHA256SUMS` inside that directory to check the three
+files. Rebuilding identical inputs produces identical files in a new
+directory. Keep this review copy local. It contains restricted material.

@@ -107,3 +107,41 @@ test('static exhibit binds document dates to evidence without inferred routes',a
     assert.deepEqual(errors,[])
   }
 })
+
+test('offline navigation uses only the signed pair even with a required third reading',async t=>{
+  const {contextSample}=await import('./exhibit-sample.js')
+  const {offline}=await import('../scripts/exhibit/offline.js')
+  const {pathToFileURL}=await import('node:url')
+  const {writeFileSync}=await import('node:fs')
+  const sample=contextSample(t)
+  const expected=sample.data.forms.slice(0,2).map(f=>f.text).join(' → ')
+  const file=sample.config.root+'/index.html'
+  writeFileSync(file,offline(...sample.lock()).get('index.html'))
+  const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+  t.after(()=>browser.close())
+  for(const width of [320,390,1440]){
+    const page=await browser.newPage({offline:true,viewport:{width,height:800},isMobile:width<500})
+    const errors=[]
+    page.on('request',r=>{if(!r.url().startsWith('file:')) errors.push('Network request')})
+    page.on('pageerror',err=>errors.push(err.message))
+    page.setDefaultTimeout(5000)
+    await page.goto(pathToFileURL(file).href)
+    await page.selectOption('#kind','pair')
+    for(const lang of ['zh','en']){
+      if(lang==='en')await page.click('#locale')
+      await page.reload()
+      await page.waitForSelector('.usages .claim:nth-child(3)')
+      assert.equal(await page.getAttribute('html','lang'),lang)
+      assert.equal(await page.locator('#items a span').textContent(),expected)
+      assert.equal(await page.locator('#periods a b').textContent(),expected)
+      assert.equal(await page.locator('article h2').textContent(),expected)
+      const option=await page.locator('#select option:checked').textContent()
+      assert.ok(option.includes(expected)&&option.split('→').length===2)
+      assert.match(await page.innerText('.usages'),/Context/)
+      const accessible=await page.locator(width===1440?'#items a':'#select').ariaSnapshot()
+      assert.ok(accessible.includes(expected)&&!accessible.includes('→ Context'))
+    }
+    assert.deepEqual(errors,[])
+    await page.close()
+  }
+})

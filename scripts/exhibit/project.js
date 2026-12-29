@@ -138,7 +138,15 @@ export function loadProposal(configPath,pin) {
     })
     const u={version:data.datasetVersion,digest:pkg.sha256,id,rev:x.rev,focus:true,usages,citations,
       topic:get(members('concepts')[0],'concepts').view.labels}
-    if(x.from)u.relation=claim(root)
+    if(x.from){
+      // Context may include further usages. Only the two signed endpoints
+      // determine the directed navigation label, regardless of closure order.
+      u.relation=claim(root)
+      u.endpoints=[x.from,x.to].map(key=>{
+        const usage=get(key,'attestations')
+        return get(usage.x.formId,'forms').view.text
+      })
+    }
     details.set(u,{date:x.date,from:x.from,to:x.to,evidence:ev,together:root.g.showTogether,support:x.support})
     return u
   })

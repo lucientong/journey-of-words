@@ -10,7 +10,13 @@ const join=(...values)=>values.filter(Boolean).join(' · ')
 let catalog, state, topics
 const t=(zh,en)=>state.lang==='zh'?zh:en
 const localized=obj=>obj[state.lang] || obj.zh || obj.en
-const names=unit=>unit.relation?unit.usages.map(u=>u.form.text).join(' → '):unit.usages[0].form.text
+function names(unit){
+  if(!unit.relation) return unit.usages[0].form.text
+  const endpoints=catalog.proposal?unit.endpoints:unit.usages.map(u=>u.form.text)
+  if(endpoints?.length!==2 || endpoints.some((name,i)=>!name || name!==unit.usages[i].form.text))
+    throw Error('Unverified endpoints')
+  return endpoints.join(' → ')
+}
 const date=claim=>claim.date.label || t('日期未详','Date unavailable')
 const heading=u=>join(date(u.relation||u.usages[0]),names(u),u.usages[0].form.language,
   u.citations[0].source.title)
@@ -51,7 +57,7 @@ function navigation(unit) {
   }
   const hits=matching(unit)
   if($('#exhibit')) document.dispatchEvent(new CustomEvent('exhibit-selection',{
-    detail:{hits,unit,link:u=>link(u,true),lang:state.lang}
+    detail:{hits,unit,names,link:u=>link(u,true),lang:state.lang}
   }))
   const rows=hits.filter(u=>!state.at||u.moment===unit.moment)
   $('#topics').replaceChildren()
@@ -274,9 +280,14 @@ function restore() {
 }
 
 try {
-  const response=await fetch('/catalog.json',{headers:{'X-Local-Reader':'1'},cache:'no-store'})
-  if(!response.ok) throw Error()
-  catalog=await response.json()
+  const snapshot=$('#snapshot')
+  if(snapshot) catalog=JSON.parse(snapshot.textContent)
+  else {
+    const response=await fetch('/catalog.json',{headers:{'X-Local-Reader':'1'},cache:'no-store'})
+    if(!response.ok) throw Error()
+    catalog=await response.json()
+  }
+  if(catalog.proposal) catalog.units.forEach(names)
   if($('#exhibit')) {
     if(!catalog.proposal) throw Error()
     await import('/exhibit.js')

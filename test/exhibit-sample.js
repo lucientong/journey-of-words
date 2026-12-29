@@ -46,3 +46,20 @@ export function exhibitSample(t){
   }
   return s
 }
+
+// Add a third usage to the required reading, never to the directed relation.
+export function contextSample(t){
+  const s=exhibitSample(t)
+  const {data,pkg,row}=s
+  data.forms.push({...data.forms[0],id:'f.3',text:'Context'})
+  data.attestations.push({...data.attestations[0],id:'a.3',formId:'f.3'})
+  pkg.records.push({...row('f.1'),id:'f.3',requiredBy:['a.3','r.1']},
+    {...row('a.1'),id:'a.3',dependencies:['f.3','s.1','e.1'],requiredBy:['a.3','r.1'],
+      displayClosure:row('a.1').displayClosure.map(k=>k==='a.1'?'a.3':k==='f.1'?'f.3':k)})
+  for(const key of row('a.3').displayClosure)
+    if(!row(key).requiredBy.includes('a.3'))row(key).requiredBy.push('a.3')
+  row('r.1').showTogether.unshift('a.3')
+  row('r.1').displayClosure.unshift('a.3','f.3')
+  pkg.allowedClaims.push('a.3')
+  return s
+}
