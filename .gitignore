@@ -46,3 +46,20 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# Static site, browser checks and machine-local notes
+/dist/
+/test-results/
+/playwright-report/
+/.local/
+.env.*
+!.env.example
+*.key
+*.p12
+*.log
+/.codex/
+/.agents/
+
+# Pre-review material retained locally, outside public history
+/prototype/
+/CONCEPT-GRAPH.md

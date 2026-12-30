@@ -1,0 +1,91 @@
+* {box-sizing:border-box}
+:root {color:#213936;background:#f4f1e9;font:16px/1.55 system-ui,sans-serif;--line:#d9d9cb;--green:#13564e;--rust:#914027}
+body,h1,h2,h3,p,blockquote {margin:0}
+[hidden] {display:none!important}
+body {overflow-wrap:anywhere}
+header {display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;background:#163f3a;color:#ffefbb;padding:5px max(4vw,calc((100% - 1280px)/2));font-size:.875rem}
+select,button {font:inherit;color:inherit;border:1px solid var(--line);border-radius:.4rem;background:#fffdf7;min-width:0;min-height:44px;padding:0 .5rem;cursor:pointer}
+button {flex:none;background:transparent;color:white;border:0}
+a {color:var(--green);text-underline-offset:4px}
+:focus-visible {outline:3px solid #c58635;outline-offset:2px}
+main {width:min(92%,1280px);margin:1.5rem auto 5rem}
+h1,h2,h3,blockquote,#items span {font-family:Georgia,"Songti SC",serif;font-weight:500;line-height:1.24;text-wrap:balance}
+h1 {font-size:clamp(1.65rem,3vw,2.5rem)}
+#caution,#count,.meta,small,.translation {font-size:.875rem;color:#506561}
+#caution {margin:.5rem 0 1rem}
+#topics {display:flex;flex-wrap:wrap;gap:0 1.4rem;border-bottom:1px solid #b5bdaa}
+nav a {text-decoration:none;display:block;padding:.7rem .1rem}
+#topics a[aria-current] {border-bottom:3px solid var(--rust);color:var(--rust);font-weight:bold}
+#workspace {display:grid;grid-template-columns:18rem minmax(0,1fr);gap:2rem;margin-top:1.3rem}
+aside {min-width:0}
+.filters,.grid {display:grid;gap:.7rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+#count {margin:.6rem 0}
+#select {display:none}
+#items a {padding:.7rem 1rem;border-bottom:1px solid var(--line)}
+#items a[aria-current] {background:var(--green);color:white;border-radius:.4rem}
+#items a[aria-current] small {color:#f8eacc}
+#items a:hover:not([aria-current]) {background:#e2e7db}
+#items span {font-size:1.2rem;display:block;margin:.2rem 0}
+article {background:#fffef9;padding:clamp(1rem,2.6vw,2.4rem);border-radius:.5rem;border:1px solid var(--line);align-self:start}
+h2 {font-size:clamp(1.8rem,3.4vw,3rem);margin:.35rem 0 .75rem}
+h3 {font-size:1.35rem}
+article>h3 {margin:1.4rem 0 .7rem}
+.grid:has(>:only-child) {grid-template-columns:minmax(0,1fr)}
+.usages:has(>:only-child) h3 {display:none}
+.claim,.citation {min-width:0}
+.claim>*+*,.citation>*+*,article>p:last-child {margin-top:.5rem}
+.claim {padding:.8rem 0;border-top:1px solid var(--line)}
+.limit,.note {color:var(--rust);font-size:.93rem}
+.limit {border-left:3px solid #ba6243;background:#faf1e6;padding:.5rem .8rem}
+article>.limit {margin-top:1.4rem}
+.sense {font-size:1.1rem}
+.refs {font:bold .8rem/1.5 system-ui;color:var(--green);letter-spacing:.04em}
+.citation {border:1px solid var(--line);padding:1rem;border-radius:.4rem}
+blockquote,.translation span {white-space:pre-wrap}
+blockquote {font-size:1.3rem;line-height:1.55}
+.translation {background:#edf3ed;padding:.7rem}
+.translation span {display:block;color:#213936;font-size:1rem}
+.citation a {display:block;padding:.5rem 0}
+@media(max-width:1050px) {
+  #workspace {grid-template-columns:15rem minmax(0,1fr);gap:1rem}
+  .grid {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:790px) {
+  #workspace {display:block;margin-top:.8rem}
+  main {margin-top:.9rem}
+  #select {display:block;width:100%;margin-bottom:1rem}
+  #items {display:none}
+  #topics {gap:0 .9rem}
+  #topics a {max-width:30%;font-size:.9rem}
+  #count {margin:.3rem 0}
+  #caution {margin-bottom:.35rem}
+  .citation {padding:.8rem}
+  header {font-size:.8rem}
+}
+#topics small {display:inline-block;margin-left:.4rem;padding:0 .4rem;border-radius:1rem;background:#e2e6db;font:normal .82rem/1.5 system-ui}
+#moments {display:flex;gap:.25rem;flex-wrap:wrap;margin:.6rem 0}
+#moments a {font-size:.825rem;display:flex;align-items:center;min-height:40px;padding:.4rem .55rem;border-radius:.3rem;background:#e5e9df}
+#moments [aria-current] {background:var(--green);color:white}
+article button {color:var(--green);border:1px solid #b3c5b8}
+article button:hover,#moments a:hover {box-shadow:inset 0 0 0 1px currentColor}
+.comparison,.citation,article {scroll-margin-top:4rem}
+.comparison {margin:.5rem 0 1rem}
+.comparison>p {margin-bottom:.7rem}
+.choice {display:flex;align-items:center;gap:.45rem;margin:.35rem 0}
+.reading {display:grid;flex:1;text-align:left;padding:.55rem .75rem;line-height:1.45;background:#eff4ed}
+.reading[aria-pressed=true] {background:#134f48;color:white}
+.reading b {font:600 1.2rem Georgia,"Songti SC",serif;margin-bottom:.1rem}
+.reading span {font-size:.94rem}
+.ref {font:600 .875rem system-ui;min-width:44px;border-radius:50%;margin:.12rem}
+.shortcuts,.reset {margin:.6rem 0 1rem}
+.return {margin-bottom:.6rem}
+html[lang=en] .claim .limit:lang(zh)::before {content:"Qualification (中文) · ";font-weight:600}
+.filters:has(#scope[hidden]) {grid-template-columns:1fr}
+.citation:focus {outline:3px solid var(--rust)}
+@media(min-width:1200px) {.trio {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:790px) {
+  #topics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}
+  #topics a {max-width:100%;text-wrap:balance}
+  #moments a {min-height:44px}
+  .ref {margin:.07rem}
+}

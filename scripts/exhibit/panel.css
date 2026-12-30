@@ -1,0 +1,33 @@
+
+#exhibit {display:grid;grid-template-columns:minmax(0,1fr) 29%;gap:1.3rem;margin:1rem 0;align-items:start}
+.history {background:#fffef9;padding:1rem;border:1px solid var(--line);border-radius:.6rem}
+.history h2 {font-size:1.35rem;margin:0 0 .8rem}
+:is(#periods,#marginalia) section {display:grid;grid-template-columns:22% 1fr;padding:.55rem 0;border-top:1px solid var(--line)}
+:is(#periods,#marginalia) h3 {font-size:1rem;color:var(--rust);padding:.45rem .4rem 0 0}
+:is(#periods,#marginalia) section>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.4rem;min-width:0}
+:is(#periods,#marginalia) a {font-size:.88rem;background:#eef2eb;padding:.65rem;border-radius:.4rem}
+:is(#periods,#marginalia) a[aria-current] {background:#174e48;color:#fff}
+:is(#periods,#marginalia) b {font-size:1.05rem}
+:is(#periods,#marginalia) small {color:inherit;margin-left:.5rem}
+:is(#periods,#marginalia) span {display:block;margin-top:.25rem}
+:is(#periods,#marginalia) a:hover {box-shadow:inset 0 0 0 2px #b97931}
+#read {background:var(--green);margin-top:.6rem}
+#marginalia {margin-top:.5rem;background:#faf5eb;padding:0 .6rem}
+.world {background:radial-gradient(circle at 50% 40%,#204055,#06121e 80%);color:#ecf4e9;text-align:center;padding:.5rem .5rem 1rem;border-radius:.6rem;font-size:.85rem}
+.world a {color:#afd4cb}
+#earth {position:relative;height:clamp(220px,25vw,340px);overflow:hidden}
+#earth canvas,#earth img {width:100%;height:100%;object-fit:contain;touch-action:none}
+#earth:not([data-mode=flat]) img,#earth:not([data-mode=globe]) canvas,#earth:not([data-mode=globe]) .controls {display:none}
+#earth .controls {position:absolute;right:0;bottom:0;background:#06121eb0;border-radius:.4rem}
+#earth button {width:44px}
+@media(max-width:790px){
+ #exhibit {display:flex;flex-direction:column;gap:.6rem}
+ .history,.world {width:100%}
+ :is(#periods,#marginalia) section {display:block}
+ :is(#periods,#marginalia) h3 {padding:0 0 .4rem}
+ .world {display:grid;grid-template-columns:46% 1fr;align-items:center;padding:.4rem}
+ #earth {height:140px;grid-row:span 2}
+ .world #earth .controls {background:#06121e90}
+ .history {padding:.7rem}
+ :is(#periods,#marginalia) a {font-size:.84rem}
+}

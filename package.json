@@ -1,0 +1,19 @@
+{
+  "name": "journey-of-words",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "npm run build && node scripts/serve.js",
+    "test": "node --test test/*.test.js",
+    "e2e": "node --test test/browser.js test/curation.browser.js",
+    "check": "npm run build && node scripts/check-build.js && npm test && npm run e2e"
+  },
+  "devDependencies": {
+    "ajv": "8.21.0",
+    "playwright": "1.63.0"
+  }
+}

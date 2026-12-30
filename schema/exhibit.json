@@ -1,0 +1,1002 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The Journey of Words · exhibit 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "datasetVersion",
+    "mode",
+    "concepts",
+    "forms",
+    "senses",
+    "sources",
+    "evidence",
+    "attestations",
+    "relations",
+    "continuities"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "datasetVersion": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "mode": {
+      "enum": [
+        "synthetic",
+        "historical"
+      ]
+    },
+    "concepts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/concept"
+      },
+      "minItems": 1
+    },
+    "forms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/form"
+      },
+      "minItems": 0
+    },
+    "senses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/sense"
+      },
+      "minItems": 0
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/source"
+      },
+      "minItems": 1
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/evidence"
+      },
+      "minItems": 1
+    },
+    "attestations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/attestation"
+      },
+      "minItems": 0
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/relation"
+      },
+      "minItems": 0
+    },
+    "continuities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/continuity"
+      },
+      "minItems": 0
+    }
+  },
+  "definitions": {
+    "review": {
+      "enum": [
+        "draft",
+        "reviewed",
+        "rejected"
+      ]
+    },
+    "labels": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-zA-Z]+(-[a-zA-Z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "year": {
+      "type": "integer",
+      "not": {
+        "const": 0
+      }
+    },
+    "date": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lo",
+        "hi",
+        "precision",
+        "label",
+        "basis",
+        "note"
+      ],
+      "properties": {
+        "lo": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/year"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hi": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/year"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "precision": {
+          "enum": [
+            "exact",
+            "range",
+            "approx",
+            "before",
+            "after",
+            "unknown"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "basis": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "note": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "precision": {
+              "enum": [
+                "exact",
+                "range",
+                "approx"
+              ]
+            },
+            "lo": {
+              "$ref": "#/definitions/year"
+            },
+            "hi": {
+              "$ref": "#/definitions/year"
+            }
+          }
+        },
+        {
+          "properties": {
+            "precision": {
+              "enum": [
+                "before"
+              ]
+            },
+            "lo": {
+              "type": "null"
+            },
+            "hi": {
+              "$ref": "#/definitions/year"
+            }
+          }
+        },
+        {
+          "properties": {
+            "precision": {
+              "enum": [
+                "after"
+              ]
+            },
+            "lo": {
+              "$ref": "#/definitions/year"
+            },
+            "hi": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "properties": {
+            "precision": {
+              "enum": [
+                "unknown"
+              ]
+            },
+            "lo": {
+              "type": "null"
+            },
+            "hi": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
+    "place": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "role",
+            "precision",
+            "lat",
+            "lon",
+            "note"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "role": {
+              "enum": [
+                "use",
+                "publication",
+                "archive"
+              ]
+            },
+            "precision": {
+              "enum": [
+                "point",
+                "region"
+              ]
+            },
+            "lat": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lon": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "note": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "precision": {
+                  "const": "point"
+                },
+                "lat": {
+                  "type": "number"
+                },
+                "lon": {
+                  "type": "number"
+                }
+              }
+            },
+            {
+              "properties": {
+                "precision": {
+                  "const": "region"
+                },
+                "lat": {
+                  "type": "null"
+                },
+                "lon": {
+                  "type": "null"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "concept": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "rev",
+        "review",
+        "labels",
+        "intro"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^c\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "review": {
+          "$ref": "#/definitions/review"
+        },
+        "labels": {
+          "$ref": "#/definitions/labels"
+        },
+        "intro": {
+          "$ref": "#/definitions/labels"
+        }
+      }
+    },
+    "form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "rev",
+        "review",
+        "text",
+        "language",
+        "script",
+        "reading"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^f\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "review": {
+          "$ref": "#/definitions/review"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "language": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "script": {
+          "type": "string",
+          "pattern": "^[A-Z][a-z]{3}$"
+        },
+        "reading": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "sense": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "rev",
+        "review",
+        "conceptId",
+        "language",
+        "community",
+        "definition"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^s\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "review": {
+          "$ref": "#/definitions/review"
+        },
+        "conceptId": {
+          "type": "string",
+          "pattern": "^c\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "language": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "community": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "definition": {
+          "$ref": "#/definitions/labels"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "rev",
+        "review",
+        "title",
+        "edition",
+        "url",
+        "provenance",
+        "rights",
+        "credit"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^d\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "review": {
+          "$ref": "#/definitions/review"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "edition": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^https://\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provenance": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "rights": {
+          "enum": [
+            "excerpt",
+            "link_only",
+            "uncleared"
+          ]
+        },
+        "credit": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "rev",
+        "review",
+        "sourceId",
+        "conceptId",
+        "locator",
+        "kind",
+        "original",
+        "language",
+        "translation",
+        "translator",
+        "note"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^e\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "review": {
+          "$ref": "#/definitions/review"
+        },
+        "sourceId": {
+          "type": "string",
+          "pattern": "^d\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "conceptId": {
+          "type": "string",
+          "pattern": "^c\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "locator": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "kind": {
+          "enum": [
+            "passage",
+            "context",
+            "argument",
+            "negative"
+          ]
+        },
+        "original": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "language": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "translation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/labels"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "translator": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "date": {
+          "$ref": "#/definitions/date"
+        },
+        "place": {
+          "$ref": "#/definitions/place"
+        }
+      }
+    },
+    "attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "rev",
+        "review",
+        "formId",
+        "senseId",
+        "place",
+        "date",
+        "status",
+        "support",
+        "counter",
+        "alternatives",
+        "rationale"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^a\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "review": {
+          "$ref": "#/definitions/review"
+        },
+        "formId": {
+          "type": "string",
+          "pattern": "^f\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "senseId": {
+          "type": "string",
+          "pattern": "^s\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "place": {
+          "$ref": "#/definitions/place"
+        },
+        "date": {
+          "$ref": "#/definitions/date"
+        },
+        "status": {
+          "enum": [
+            "attested",
+            "hypothesis",
+            "contested"
+          ]
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^e\\.[a-z0-9][a-z0-9._-]*$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "counter": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^e\\.[a-z0-9][a-z0-9._-]*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^a\\.[a-z0-9][a-z0-9._-]*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "rationale": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "rev",
+        "review",
+        "from",
+        "to",
+        "kind",
+        "direction",
+        "date",
+        "status",
+        "support",
+        "counter",
+        "alternatives",
+        "rationale"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^r\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "review": {
+          "$ref": "#/definitions/review"
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^a\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^a\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "kind": {
+          "enum": [
+            "lexical_borrowing",
+            "calque",
+            "translation",
+            "semantic_borrowing",
+            "reborrowing",
+            "semantic_extension",
+            "split",
+            "merge"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "forward",
+            "unknown"
+          ]
+        },
+        "geographicSupport": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^e\\.[a-z0-9][a-z0-9._-]*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "groupId": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "earlierRelationIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^r\\.[a-z0-9][a-z0-9._-]*$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "date": {
+          "$ref": "#/definitions/date"
+        },
+        "status": {
+          "enum": [
+            "documented",
+            "hypothesis",
+            "contested"
+          ]
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^e\\.[a-z0-9][a-z0-9._-]*$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "counter": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^e\\.[a-z0-9][a-z0-9._-]*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^r\\.[a-z0-9][a-z0-9._-]*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "rationale": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "split",
+                  "merge"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "groupId"
+            ],
+            "properties": {
+              "groupId": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "reborrowing"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "earlierRelationIds"
+            ],
+            "properties": {
+              "earlierRelationIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^r\\.[a-z0-9][a-z0-9._-]*$"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "continuity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "rev",
+        "review",
+        "formId",
+        "senseId",
+        "scope",
+        "anchors",
+        "kind",
+        "date",
+        "status",
+        "support",
+        "counter",
+        "alternatives",
+        "rationale"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^k\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "review": {
+          "$ref": "#/definitions/review"
+        },
+        "formId": {
+          "type": "string",
+          "pattern": "^f\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "senseId": {
+          "type": "string",
+          "pattern": "^s\\.[a-z0-9][a-z0-9._-]*$"
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^a\\.[a-z0-9][a-z0-9._-]*$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "kind": {
+          "enum": [
+            "evidence_gap",
+            "continued_use",
+            "documented_break",
+            "revival"
+          ]
+        },
+        "date": {
+          "$ref": "#/definitions/date"
+        },
+        "status": {
+          "enum": [
+            "unknown",
+            "documented",
+            "hypothesis",
+            "contested"
+          ]
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^e\\.[a-z0-9][a-z0-9._-]*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "counter": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^e\\.[a-z0-9][a-z0-9._-]*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^k\\.[a-z0-9][a-z0-9._-]*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "rationale": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "const": "evidence_gap"
+            },
+            "status": {
+              "const": "unknown"
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "not": {
+                "const": "evidence_gap"
+              }
+            },
+            "status": {
+              "not": {
+                "const": "unknown"
+              }
+            },
+            "support": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^e\\.[a-z0-9][a-z0-9._-]*$"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    }
+  }
+}
