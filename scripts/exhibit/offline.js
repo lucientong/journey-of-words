@@ -3,13 +3,15 @@ import {createHash} from 'node:crypto'
 import {mkdirSync,mkdtempSync,writeFileSync,lstatSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {buildPreview} from './build.js'
+import {navigation} from './stage/navigation.js'
 import {projectGroups} from './groups.js'
 
 const digest=(text,encoding='hex')=>createHash('sha256').update(text).digest(encoding)
 const uri=(type,text)=>'data:'+type+';base64,'+Buffer.from(text).toString('base64')
 
-export function offline(config,pin,additional) {
-  const routes=buildPreview(config,pin)
+export function offline(config,pin,additional,view) {
+  const immersive=view==='stage'||view==='simulation'
+  const routes=buildPreview(config,pin,immersive)
   const body=key=>routes.get(key)[1]
   // Inline only known first-party modules. The browser still evaluates native
   // ES modules. Review data is an inert JSON block, never executable source.
@@ -20,14 +22,21 @@ export function offline(config,pin,additional) {
   const entry=body('/reader.js').replace("import('/exhibit.js')",()=>"import('"+moduleURI('/exhibit.js')+"')")
   const css=body('/reader.css')
   let snapshot=body('/catalog.json')
+  const first=JSON.parse(snapshot)
+  if(immersive){
+    first.navigation=navigation(config,pin,first.units,first.review)
+    first.synthetic=view==='simulation'
+    snapshot=JSON.stringify(first)
+  }
   if(additional!==undefined){
     // Explicit local opt-in only. Complete both reviews independently and
     // retain each slice's own identity for links. Never join source tables.
-    const first=JSON.parse(snapshot)
     const extra=projectGroups(additional.config,additional.pin,first.review)
     if(first.openEndLabel!==extra.openEndLabel||extra.units.some(u=>first.units.some(v=>
       u.version===v.version||u.digest===v.digest||u.topic.zh===v.topic.zh||u.topic.en===v.topic.en)))
       throw Error('Incompatible review slices')
+    if(immersive)first.navigation.push(...navigation(additional.config,additional.pin,
+      extra.units,extra.units[0].review,first.units.length))
     snapshot=JSON.stringify({...first,localGroups:true,units:[...first.units,...extra.units]})
   }
   const data=snapshot.replaceAll('<','\\u003c')
@@ -45,8 +54,8 @@ export function offline(config,pin,additional) {
   return new Map([['index.html',html],['NOTICE.txt',body('/NOTICE.txt')],['LICENSE',body('/LICENSE')]])
 }
 
-export function saveSnapshot(config,pin,additional){
-  const files=offline(config,pin,additional)
+export function saveSnapshot(config,pin,additional,view){
+  const files=offline(config,pin,additional,view)
   mkdirSync('.local',{recursive:true,mode:0o700})
   if(!lstatSync('.local').isDirectory()) throw Error('Expected local directory')
   const dir=mkdtempSync('.local/exhibit-')
@@ -60,8 +69,11 @@ export function saveSnapshot(config,pin,additional){
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  const [pin,option,extra]=process.argv.slice(2)
-  if(process.argv.length!==3&&(process.argv.length!==5||option!=='--local-groups'||!extra))
+  const argv=process.argv.slice(2)
+  const stage=argv[0]==='--stage'
+  if(stage)argv.shift()
+  const [pin,option,extra]=argv
+  if(argv.length!==1&&(argv.length!==3||option!=='--local-groups'||!extra))
     throw Error('Expected configuration digest and optional --local-groups digest')
-  console.log(saveSnapshot('.local/config.json',pin,extra?{config:'.local/groups.json',pin:extra}:undefined))
+  console.log(saveSnapshot('.local/config.json',pin,extra?{config:'.local/groups.json',pin:extra}:undefined,stage?'stage':undefined))
 }
