@@ -59,3 +59,34 @@ filters match only one relation or date. Open bounds and undated notes are
 separate from edition dates. A shared citation does not imply multiple
 independent sources. Keep all link credits and free-access conditions.
 The option grants no right to publish the output or redistribute sources.
+
+## Immersive offline view
+
+Run the following from the project root to build a synthetic example and
+exercise the stage in the Playwright Chromium headless shell. The tests
+use software WebGL and require the cached browser for the lockfile version.
+
+```sh
+node test/immersive/mock.mjs
+node test/immersive/verify.mjs
+```
+
+Open `.local/simulation/index.html` directly. The globe can be rotated by
+dragging or with arrow keys. Home resets the camera. Choose a document
+date to change the selection, then activate a term or an arrow for evidence.
+Escape closes the drawer. The list gives keyboard access to all matching
+entries in the selected topic. Dates without exact years stay separate.
+
+For a private review with independently verified configuration digests, the
+existing offline command accepts an explicit view flag.
+
+```sh
+node scripts/exhibit/offline.js --stage "$CONFIG_SHA256" --local-groups "$GROUPS_SHA256"
+```
+
+Only the offline builder uses this flag. The default preview, previous HTML
+and synthetic site build are unchanged. Control positions are resolved
+within each verified selection before composition. Only the positions of
+approved controls enter the geometry. A missing, mismatched or cross-slice
+endpoint rejects the build. No coordinates or geographic edges are supplied.
+The new local directory, screenshots and inputs must stay private.

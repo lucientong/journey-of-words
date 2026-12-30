@@ -1,0 +1,29 @@
+<section id="exhibit" hidden>
+  <div class="field">
+    <section class="world" aria-labelledby="geography">
+      <div class="dial" aria-hidden="true"><i>✦</i></div>
+      <div id="earth">
+        <canvas tabindex="0"></canvas><img src="/land.svg" alt="">
+        <svg class="arcs" hidden></svg><div class="pins"></div>
+        <div class="controls">
+          <button data-action="plus">+</button><button data-action="minus">−</button>
+          <button data-action="reset"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><path d="M4 10a8.2 8.2 0 1 1 2 8M4 4v6h6"/></svg></button>
+        </div>
+      </div>
+      <div class="orientation"><span id="rotate"></span><span id="geography"></span></div>
+    </section>
+    <section class="word" aria-labelledby="topic">
+      <div class="caption">
+      <div class="eyebrow"><i aria-hidden="true"></i><span id="chapter"></span></div>
+      <h2 id="topic"></h2>
+      <p id="legend"></p></div>
+      <div id="selection" aria-live="polite"></div>
+      <button id="read" type="button" aria-controls="workspace"></button>
+    </section>
+  </div>
+  <div class="history">
+    <div class="toolbar"><h2 id="series"></h2><span id="hint"></span><div id="filter"></div></div>
+    <div id="events"><nav id="periods"></nav><nav id="marginalia"></nav></div>
+  </div>
+  <div class="credit"><span id="warning"></span><a href="/NOTICE.txt" target="_blank" rel="noopener noreferrer">Natural Earth ↗</a></div>
+</section>
