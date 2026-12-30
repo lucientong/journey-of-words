@@ -226,8 +226,12 @@ document.addEventListener('exhibit-selection',({detail:{hits,unit,names,link,lan
     chooser.setAttribute('aria-label',t('切换主题','Change topic'))
     chooser.replaceChildren(...tabs.map((a,i)=>new Option(a.firstChild.textContent,a.hash,false,i===index)))
     tabs.forEach(a=>a.onclick=e=>{if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&a.hash!==location.hash)pending='topic'})
-    if(pending==='date')document.querySelector('#events [aria-current]')?.focus({preventScroll:true})
-    else if(pending==='topic')tabs[index]?.focus({preventScroll:true})
+    if(pending==='date'&&current){
+      // The reader restores the page top on hash changes. Only an explicit
+      // date step should reveal the new control after the stage has reflowed.
+      current.focus({preventScroll:true})
+      current.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})
+    }else if(pending==='topic')tabs[index]?.focus({preventScroll:true})
     else if((pending||initial)&&hits.length)openEvidence(pending==='entry'?list:graph.querySelector('[aria-current]')||$('read'))
     else if(drawer.open)openEvidence(origin)
     pending=null

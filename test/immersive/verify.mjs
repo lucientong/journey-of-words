@@ -1,3 +1,4 @@
+import { verifyCurrentEntry,verifyDateSteps } from './date-focus.mjs'
 import { chromium } from 'playwright'
 import { pathToFileURL } from 'node:url'
 import { mkdirSync,writeFileSync } from 'node:fs'
@@ -48,6 +49,7 @@ for(const flat of [false,true]){
  assert.equal(await page.locator('.pin,.arcs path,dialog[open],article:visible').count(),0)
  assert.equal(await page.locator('#selection svg:visible').count(),2)
  let rotated
+ if(width===390&&!flat)await verifyCurrentEntry(page)
  const initial=page.url()
  if(!flat){
    const canvas=page.locator('canvas')
@@ -114,6 +116,11 @@ for(const flat of [false,true]){
  if(await page.isVisible('.chooser'))await page.selectOption('.chooser',{index:1})
  else await page.locator('#topics a').nth(1).click()
  await page.waitForSelector('#events a:nth-child(3)')
+ if(width===1440)await page.setViewportSize({width:720,height:450})
+ await verifyDateSteps(page,mobile)
+ if(width===1440)await page.setViewportSize({width,height})
+ await page.keyboard.press('ArrowLeft')
+ await page.waitForSelector('#events a:first-child[aria-current]')
  await page.locator('#events a').nth(1).press('Enter')
  await page.waitForSelector('#events a:nth-child(2)[aria-current]')
  assert.equal(await page.locator('dialog[open]').count(),0)
